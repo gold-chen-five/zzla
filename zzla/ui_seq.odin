@@ -7,9 +7,14 @@ import "core:fmt"
 STEP_TICKS :: TICKS_PER_BAR / 16
 
 Seq_Field :: enum u8 { Pattern, Bpm, Swing, Bars, Quantize, Metro, Count_In }
-SEQ_FIELD_NAMES := [Seq_Field]string{
-	.Pattern = "Pattern", .Bpm = "BPM", .Swing = "Swing", .Bars = "小節", .Quantize = "量化",
-	.Metro = "節拍器", .Count_In = "預備拍",
+SEQ_FIELD_NAMES := [Seq_Field]Bilingual{
+	.Pattern  = {"Pattern", "Pattern"},
+	.Bpm      = {"BPM", "BPM"},
+	.Swing    = {"Swing", "Swing"},
+	.Bars     = {"Bars", "小節"},
+	.Quantize = {"Quantize", "量化"},
+	.Metro    = {"Metronome", "節拍器"},
+	.Count_In = {"Count-in", "預備拍"},
 }
 
 seq_field_value :: proc(app: ^App, f: Seq_Field) -> string {
@@ -20,8 +25,8 @@ seq_field_value :: proc(app: ^App, f: Seq_Field) -> string {
 	case .Swing: return fmt.tprintf("%.0f%%", p.swing)
 	case .Bars: return fmt.tprintf("%d", p.bars)
 	case .Quantize: return quantize_name(app.cfg.quantize)
-	case .Metro: return app.metro ? "開" : "關"
-	case .Count_In: return app.cfg.count_in ? "1 小節" : "關"
+	case .Metro: return app.metro ? tr("on", "開") : tr("off", "關")
+	case .Count_In: return app.cfg.count_in ? tr("1 bar", "1 小節") : tr("off", "關")
 	}
 	return ""
 }
@@ -31,7 +36,7 @@ seq_adjust_field :: proc(app: ^App, dir: int, big: bool) {
 	switch Seq_Field(app.seq_field) {
 	case .Pattern:
 		select_pattern(app, (app.cur_pat + dir + MAX_PATTERNS) % MAX_PATTERNS)
-		toastf(app, "Pattern %02d（%d 個音符）", app.cur_pat + 1, len(cur_pattern(app).notes))
+		toastf(app, tr("Pattern %02d (%d notes)", "Pattern %02d（%d 個音符）"), app.cur_pat + 1, len(cur_pattern(app).notes))
 	case .Bpm:
 		set_bpm(app, p.bpm + f32(dir) * (big ? 10 : 1))
 	case .Swing:
@@ -45,7 +50,7 @@ seq_adjust_field :: proc(app: ^App, dir: int, big: bool) {
 		}
 		nb := VALID_BARS[clamp(cur + dir, 0, len(VALID_BARS) - 1)]
 		if nb != p.bars {
-			push_undo_pattern(app, app.cur_pat, pattern_clone(p), "小節數")
+			push_undo_pattern(app, app.cur_pat, pattern_clone(p), tr("Bars", "小節數"))
 			pattern_set_bars(p, nb)
 			sync_pattern(app)
 			app.dirty = true
@@ -71,11 +76,11 @@ seq_toggle :: proc(app: ^App, accent: bool) {
 	snap := pattern_clone(p)
 	if pattern_find(p, pad, t0, t0 + STEP_TICKS) >= 0 {
 		pattern_remove_range(p, pad, t0, t0 + STEP_TICKS)
-		push_undo_pattern(app, app.cur_pat, snap, "刪除音符")
+		push_undo_pattern(app, app.cur_pat, snap, tr("Delete note", "刪除音符"))
 	} else {
 		vel := accent ? app.cfg.accent : app.cfg.velocity
 		pattern_add(p, t0, pad, vel)
-		push_undo_pattern(app, app.cur_pat, snap, "加音符")
+		push_undo_pattern(app, app.cur_pat, snap, tr("Add note", "加音符"))
 		if app.pads[pad].sample != nil do trigger_pad_ui(app, pad, vel)
 	}
 	sync_pattern(app)
@@ -91,7 +96,7 @@ seq_clear_cell :: proc(app: ^App) {
 	if pattern_find(p, pad, t0, t0 + STEP_TICKS) < 0 do return
 	snap := pattern_clone(p)
 	pattern_remove_range(p, pad, t0, t0 + STEP_TICKS)
-	push_undo_pattern(app, app.cur_pat, snap, "刪除音符")
+	push_undo_pattern(app, app.cur_pat, snap, tr("Delete note", "刪除音符"))
 	sync_pattern(app)
 	app.dirty = true
 	app.need_draw = true
@@ -104,7 +109,7 @@ seq_velocity :: proc(app: ^App, delta: int) {
 	i := pattern_find(p, pad, t0, t0 + STEP_TICKS)
 	if i < 0 do return
 	if !undo_can_merge(app, .Pattern, app.cur_pat) {
-		push_undo_pattern(app, app.cur_pat, pattern_clone(p), "力度")
+		push_undo_pattern(app, app.cur_pat, pattern_clone(p), tr("Velocity", "力度"))
 	}
 	p.notes[i].vel = u8(clamp(int(p.notes[i].vel) + delta, 1, 127))
 	sync_pattern(app)
@@ -132,7 +137,7 @@ draw_seq_view :: proc(app: ^App, r: Rect, now: i64) {
 	x := in_r.x
 	for f in Seq_Field {
 		selected := int(f) == app.seq_field
-		lbl := SEQ_FIELD_NAMES[f]
+		lbl := tr(SEQ_FIELD_NAMES[f])
 		val := seq_field_value(app, f)
 		if selected {
 			x = chip(s, x, in_r.y, fmt.tprintf("%s %s", lbl, val), th.base, th.accent)
@@ -170,6 +175,7 @@ draw_seq_view :: proc(app: ^App, r: Rect, now: i64) {
 
 	// header: bar.beat numbers
 	hy := in_r.y + 2
+	hx := in_r.x
 	for lb in 0 ..< bars_vis {
 		bar := first_bar + lb
 		if bar >= p.bars do break
@@ -178,10 +184,10 @@ draw_seq_view :: proc(app: ^App, r: Rect, now: i64) {
 			pulse := playing && play_step >= 0 && play_step / 4 == bar * 4 + beat
 			col := beat == 0 ? th.dim : th.faint
 			if pulse do col = mix(col, th.accent, 0.4 + app.beat_flash * 0.6)
-			text(s, sx, hy, fmt.tprintf("%d.%d", bar + 1, beat + 1), col, COLOR_KEEP, beat == 0 ? {.Bold} : {})
+			hx = text(s, sx, hy, fmt.tprintf("%d.%d", bar + 1, beat + 1), col, COLOR_KEEP, beat == 0 ? {.Bold} : {})
 		}
 	}
-	if pages > 1 do text_right(s, in_r.x + in_r.w, hy, fmt.tprintf("頁 %d/%d  PgUp/PgDn", app.seq_page + 1, pages), th.faint)
+	if pages > 1 do text_right_fit(s, hx + 2, in_r.x + in_r.w, hy, fmt.tprintf(tr("page %d/%d  PgUp/PgDn", "頁 %d/%d  PgUp/PgDn"), app.seq_page + 1, pages), th.faint)
 
 	// rows: as many pads as fit, scrolled to the cursor
 	rows_y := hy + 1
@@ -252,10 +258,10 @@ draw_seq_view :: proc(app: ^App, r: Rect, now: i64) {
 	x = text(s, in_r.x, iy, fmt.tprintf("%s %s", pad_id(pad), app.pads[pad].name), th.dim)
 	x = text(s, x + 2, iy, fmt.tprintf("%d.%d.%d", bar, beat, six), th.fg)
 	if i := pattern_find(p, pad, app.seq_step * STEP_TICKS, (app.seq_step + 1) * STEP_TICKS); i >= 0 {
-		x = text(s, x + 2, iy, fmt.tprintf("力度 %d", p.notes[i].vel), th.fg)
+		x = text(s, x + 2, iy, fmt.tprintf(tr("velocity %d", "力度 %d"), p.notes[i].vel), th.fg)
 	}
-	x = text(s, x + 2, iy, fmt.tprintf("%d 個音符", len(p.notes)), th.faint)
-	if app.rec do x = text(s, x + 2, iy, "錄音中：敲墊子就會寫進來", th.rec)
-	if app.erase_mode do x = text(s, x + 2, iy, "擦除模式：按住墊子會擦掉經過的音符", th.warn)
-	text_right(s, in_r.x + in_r.w, iy, "⏎ 加/刪  ⇧⏎ 重音  ⇧↑↓ 力度  F3 選單", th.faint)
+	x = text(s, x + 2, iy, fmt.tprintf(tr("%d notes", "%d 個音符"), len(p.notes)), th.faint)
+	if app.rec do x = text(s, x + 2, iy, tr("recording: your hits go into the pattern", "錄音中：敲墊子就會寫進來"), th.rec)
+	if app.erase_mode do x = text(s, x + 2, iy, tr("erase mode: hold a pad to erase its notes as they pass", "擦除模式：按住墊子會擦掉經過的音符"), th.warn)
+	text_right_fit(s, x + 3, in_r.x + in_r.w, iy, tr("⏎ add/del  ⇧⏎ accent  ⇧↑↓ velocity  F3 menu", "⏎ 加/刪  ⇧⏎ 重音  ⇧↑↓ 力度  F3 選單"), th.faint)
 }

@@ -206,6 +206,16 @@ text_right :: proc(s: ^Screen, x_end, y: int, str: string, fg: Color, bg: Color 
 	return x
 }
 
+// right-aligned text, skipped if it would start before x_min
+text_right_fit :: proc(s: ^Screen, x_min, x_end, y: int, str: string, fg: Color, bg: Color = COLOR_KEEP, attr: Attrs = {}) -> int {
+	x := x_end - text_width(str)
+	if x < x_min {
+		return x_end
+	}
+	text(s, x, y, str, fg, bg, attr)
+	return x
+}
+
 text_center :: proc(s: ^Screen, r: Rect, y: int, str: string, fg: Color, bg: Color = COLOR_KEEP, attr: Attrs = {}) {
 	x := r.x + (r.w - text_width(str)) / 2
 	text(s, x, y, str, fg, bg, attr)

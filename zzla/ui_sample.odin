@@ -102,13 +102,13 @@ draw_sample_view :: proc(app: ^App, r: Rect, now: i64) {
 
 	// title
 	x := chip(s, in_r.x, in_r.y, pad_id(idx), th.base, cat)
-	x = text_max(s, x + 1, in_r.y, p.name != "" ? p.name : "（空墊子）", 30, th.fg, COLOR_KEEP, {.Bold})
+	x = text_max(s, x + 1, in_r.y, p.name != "" ? p.name : tr("(empty pad)", "（空墊子）"), 30, th.fg, COLOR_KEEP, {.Bold})
 	if p.sample != nil {
 		lo, hi := pad_sample_range(p)
 		x = text(s, x + 2, in_r.y, fmt.tprintf("%.3f s / %.3f s", f64(hi - lo) / SAMPLE_RATE, f64(p.sample.frames) / SAMPLE_RATE), th.dim)
-		if p.user do x = text(s, x + 2, in_r.y, p.saved_path != "" ? base_name(p.saved_path) : "未儲存", th.faint)
+		if p.user do x = text(s, x + 2, in_r.y, p.saved_path != "" ? base_name(p.saved_path) : tr("unsaved", "未儲存"), th.faint)
 	}
-	text_right(s, in_r.x + in_r.w, in_r.y, fmt.tprintf("錄音來源：%s", rec_source_name(app)), th.faint)
+	text_right_fit(s, x + 3, in_r.x + in_r.w, in_r.y, fmt.tprintf(tr("Recording source: %s", "錄音來源：%s"), rec_source_name(app)), th.faint)
 
 	body := Rect{in_r.x, in_r.y + 2, in_r.w, in_r.h - 2}
 	if app.rec_state != .Idle {
@@ -117,9 +117,9 @@ draw_sample_view :: proc(app: ^App, r: Rect, now: i64) {
 	}
 	if p.sample == nil {
 		cy := body.y + body.h / 2 - 2
-		text_center(s, body, cy, "這個墊子沒有聲音", th.dim)
-		text_center(s, body, cy + 2, "Ctrl+R 錄音（麥克風或電腦播放的聲音）", th.faint)
-		text_center(s, body, cy + 3, "Ctrl+O 開啟檔案，或直接把檔案拖進終端", th.faint)
+		text_center(s, body, cy, tr("This pad has no sound", "這個墊子沒有聲音"), th.dim)
+		text_center(s, body, cy + 2, tr("Ctrl+R to record (microphone or computer audio)", "Ctrl+R 錄音（麥克風或電腦播放的聲音）"), th.faint)
+		text_center(s, body, cy + 3, tr("Ctrl+O to open a file, or drag one onto the terminal", "Ctrl+O 開啟檔案，或直接把檔案拖進終端"), th.faint)
 		return
 	}
 	smp_fix_view(app)
@@ -173,15 +173,15 @@ draw_sample_view :: proc(app: ^App, r: Rect, now: i64) {
 
 	// marker info + hints
 	iy := ry + 1
-	x = text(s, body.x, iy, "▏起點 ", app.smp_marker == 0 ? th.accent : th.dim)
+	x = text(s, body.x, iy, tr("▏start ", "▏起點 "), app.smp_marker == 0 ? th.accent : th.dim)
 	x = text(s, x, iy, fmt.tprintf("%.1f ms", f64(lo) * 1000 / SAMPLE_RATE), app.smp_marker == 0 ? th.fg : th.dim, COLOR_KEEP, app.smp_marker == 0 ? {.Bold} : {})
-	x = text(s, x + 3, iy, "終點▕ ", app.smp_marker == 1 ? th.accent : th.dim)
+	x = text(s, x + 3, iy, tr("end▕ ", "終點▕ "), app.smp_marker == 1 ? th.accent : th.dim)
 	x = text(s, x, iy, fmt.tprintf("%.1f ms", f64(hi) * 1000 / SAMPLE_RATE), app.smp_marker == 1 ? th.fg : th.dim, COLOR_KEEP, app.smp_marker == 1 ? {.Bold} : {})
 	zoom := f64(p.sample.frames) / f64(max(span, 1))
-	x = text(s, x + 3, iy, fmt.tprintf("縮放 ×%.1f", zoom), th.faint)
-	if len(app.slice_marks) > 0 do x = text(s, x + 3, iy, fmt.tprintf("%d 個切點", len(app.slice_marks)), th.warn)
-	if p.params.reverse do x = text(s, x + 3, iy, "⇆ 反向", th.warn)
-	text_right(s, body.x + body.w, iy, "⏎ 動作選單：標準化 / 反向 / 淡入淡出 / 裁切 / 切片 / 匯出", th.faint)
+	x = text(s, x + 3, iy, fmt.tprintf(tr("zoom ×%.1f", "縮放 ×%.1f"), zoom), th.faint)
+	if len(app.slice_marks) > 0 do x = text(s, x + 3, iy, fmt.tprintf(tr("%d slice points", "%d 個切點"), len(app.slice_marks)), th.warn)
+	if p.params.reverse do x = text(s, x + 3, iy, tr("⇆ reversed", "⇆ 反向"), th.warn)
+	text_right_fit(s, x + 3, body.x + body.w, iy, tr("⏎ actions: normalize / reverse / fades / crop / slice / export", "⏎ 動作選單：標準化 / 反向 / 淡入淡出 / 裁切 / 切片 / 匯出"), th.faint)
 }
 
 draw_recording_panel :: proc(app: ^App, r: Rect, now: i64) {
@@ -189,15 +189,15 @@ draw_recording_panel :: proc(app: ^App, r: Rect, now: i64) {
 	th := &app.theme
 	armed := app.rec_state == .Armed
 	blink := (now / 350_000_000) % 2 == 0
-	head := armed ? "● 待命：等聲音超過閾值" : "● 錄音中"
+	head := armed ? tr("● armed: waiting for sound above the threshold", "● 待命：等聲音超過閾值") : tr("● recording", "● 錄音中")
 	col := armed ? (blink ? th.warn : mix(th.base, th.warn, 0.5)) : (blink ? th.rec : mix(th.base, th.rec, 0.6))
 	x := text(s, r.x, r.y, head, col, COLOR_KEEP, {.Bold})
 	if !armed {
 		secs := f64(len(app.rec_buf) / 2) / SAMPLE_RATE
 		x = text(s, x + 2, r.y, fmt.tprintf("%.1f s / %.0f s", secs, app.cfg.rec_max_sec), th.fg)
 	}
-	text(s, x + 3, r.y, fmt.tprintf("→ %s", pad_id(app.rec_target)), th.dim)
-	text_right(s, r.x + r.w, r.y, "Ctrl+R 停止  Esc 取消", th.faint)
+	x = text(s, x + 3, r.y, fmt.tprintf("→ %s", pad_id(app.rec_target)), th.dim)
+	text_right_fit(s, x + 3, r.x + r.w, r.y, tr("Ctrl+R stop  Esc cancel", "Ctrl+R 停止  Esc 取消"), th.faint)
 
 	// input meter with threshold
 	my := r.y + 2
@@ -208,7 +208,7 @@ draw_recording_panel :: proc(app: ^App, r: Rect, now: i64) {
 	tpos := clampf((app.cfg.rec_threshold + 48) / 48, 0, 1)
 	tx := r.x + 3 + int(tpos * f32(mw - 1))
 	put(s, tx, my - 1, '▼', th.warn)
-	text(s, tx + 2, my - 1, fmt.tprintf("閾值 %.0f dB", app.cfg.rec_threshold), th.warn)
+	text(s, tx + 2, my - 1, fmt.tprintf(tr("threshold %.0f dB", "閾值 %.0f dB"), app.cfg.rec_threshold), th.warn)
 
 	// scrolling input waveform (newest on the right)
 	wr := Rect{r.x, my + 2, r.w, r.h - 4}

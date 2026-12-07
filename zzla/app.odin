@@ -323,6 +323,7 @@ app_init :: proc(app: ^App, project_dir: string, headless, demo: bool) -> (ok: b
 	app.start_t = now_ns()
 	diags := make([dynamic]Diag, context.temp_allocator)
 	app.cfg = config_load(&diags)
+	g_lang = lang_resolve(app.cfg.language)
 	app.metro = false
 	app.rec_src_idx = -1
 	app.engine = engine_create()
@@ -354,7 +355,7 @@ app_init :: proc(app: ^App, project_dir: string, headless, demo: bool) -> (ok: b
 	aok, aerr := audio_out_open(&app.audio, app.engine, app.cfg.period, app.cfg.backend)
 	if !aok {
 		app.audio_err = aerr
-		toast(app, fmt.tprintf("音訊無法開啟: %s", aerr), true)
+		toast(app, fmt.tprintf(tr("Cannot open audio: %s", "音訊無法開啟: %s"), aerr), true)
 	}
 	sync_all_pads(app)
 	sync_transport(app)
@@ -373,7 +374,7 @@ app_init :: proc(app: ^App, project_dir: string, headless, demo: bool) -> (ok: b
 		app.input.kitty = app.term.kitty_kb
 		update_input_mode(app)
 		input_start(&app.input)
-		if !app.term.kitty_kb do toast(app, "終端不支援 kitty 鍵盤協定：只能收到按下（hold 模式不可用）", true)
+		if !app.term.kitty_kb do toast(app, tr("No kitty keyboard protocol: key releases unseen (no hold mode)", "終端不支援 kitty 鍵盤協定：只能收到按下（hold 模式不可用）"), true)
 	} else {
 		app.theme = theme_builtin("tape")
 	}
@@ -386,7 +387,7 @@ app_init :: proc(app: ^App, project_dir: string, headless, demo: bool) -> (ok: b
 	name, bt := detect_default_sink()
 	app.sink_name = name
 	app.bluetooth = bt
-	if bt do toast(app, "偵測到藍牙輸出：會多出 100–200 ms 延遲，打鼓請改用有線耳機", true)
+	if bt do toast(app, tr("Bluetooth output detected: it adds 100–200 ms of latency. Use wired headphones for drumming", "偵測到藍牙輸出：會多出 100–200 ms 延遲，打鼓請改用有線耳機"), true)
 	app.dirty = false // loading the kit and the demo is not an edit
 	app.need_draw = true
 	return true, ""
@@ -603,7 +604,7 @@ watch_kit_file :: proc(app: ^App) {
 	if m != 0 && m != app.kit_mtime {
 		app.kit_mtime = m
 		ref := Kit_Ref{strings.clone(app.kit_ref.name, context.temp_allocator), strings.clone(app.kit_ref.path, context.temp_allocator), false}
-		if load_kit(app, ref) do toastf(app, "鼓組 %s 已自動重新載入（檔案有變動）", ref.name)
+		if load_kit(app, ref) do toastf(app, tr("Kit %s reloaded (the file changed)", "鼓組 %s 已自動重新載入（檔案有變動）"), ref.name)
 	}
 }
 
@@ -683,23 +684,23 @@ undo_apply :: proc(app: ^App, u: ^Undo_Entry) {
 
 do_undo :: proc(app: ^App) {
 	if len(app.undo) == 0 {
-		toast(app, "沒有可以復原的操作")
+		toast(app, tr("Nothing to undo", "沒有可以復原的操作"))
 		return
 	}
 	u := pop(&app.undo)
 	undo_apply(app, &u)
-	toastf(app, "復原：%s", u.label)
+	toastf(app, tr("Undo: %s", "復原：%s"), u.label)
 	append(&app.redo, u)
 }
 
 do_redo :: proc(app: ^App) {
 	if len(app.redo) == 0 {
-		toast(app, "沒有可以重做的操作")
+		toast(app, tr("Nothing to redo", "沒有可以重做的操作"))
 		return
 	}
 	u := pop(&app.redo)
 	undo_apply(app, &u)
-	toastf(app, "重做：%s", u.label)
+	toastf(app, tr("Redo: %s", "重做：%s"), u.label)
 	append(&app.undo, u)
 }
 
@@ -732,7 +733,7 @@ set_record :: proc(app: ^App, on: bool) {
 		app.rec_changed = false
 	} else if app.rec_undo_ok {
 		if app.rec_changed {
-			push_undo_pattern(app, app.cur_pat, app.rec_undo, "錄音")
+			push_undo_pattern(app, app.cur_pat, app.rec_undo, tr("Record", "錄音"))
 		} else {
 			pattern_destroy(&app.rec_undo)
 		}
@@ -768,9 +769,9 @@ tap_tempo :: proc(app: ^App) {
 		first := app.tap_times[(app.n_taps - n) % 8]
 		avg := f64(now - first) / f64(n - 1)
 		set_bpm(app, f32(60e9 / avg))
-		toastf(app, "Tap tempo: %.1f BPM", cur_pattern(app).bpm)
+		toastf(app, tr("Tap tempo: %.1f BPM", "Tap tempo：%.1f BPM"), cur_pattern(app).bpm)
 	} else {
-		toast(app, "Tap tempo：繼續按 Ctrl+T")
+		toast(app, tr("Tap tempo: keep pressing Ctrl+T", "Tap tempo：繼續按 Ctrl+T"))
 	}
 }
 

@@ -63,13 +63,13 @@ param_value_text :: proc(p: ^App_Pad, id: Param_Id) -> string {
 		if pp.choke == 0 {
 			return "–"
 		}
-		return fmt.tprintf("group %d", pp.choke)
+		return fmt.tprintf(tr("group %d", "第 %d 組"), pp.choke)
 	case .Attack:
 		return fmt.tprintf("%.0f ms", pp.attack_ms)
 	case .Release:
 		return fmt.tprintf("%.0f ms", pp.release_ms)
 	case .Reverse:
-		return pp.reverse ? "on" : "off"
+		return pp.reverse ? tr("on", "開") : tr("off", "關")
 	case .Vel_Sens:
 		return fmt.tprintf("%.2f", pp.vel_sens)
 	case .Start:
@@ -77,7 +77,7 @@ param_value_text :: proc(p: ^App_Pad, id: Param_Id) -> string {
 	case .End:
 		_, hi := pad_sample_range(p)
 		if pp.end < 0 {
-			return fmt.tprintf("%.1f ms (end)", frames_to_ms(hi))
+			return fmt.tprintf(tr("%.1f ms (end)", "%.1f ms 到尾"), frames_to_ms(hi))
 		}
 		return fmt.tprintf("%.1f ms", frames_to_ms(hi))
 	}
@@ -111,7 +111,7 @@ param_bar :: proc(p: ^App_Pad, id: Param_Id) -> (t: f32, centered: bool, show: b
 // Saves the pad for undo, unless this tweak continues the previous one.
 param_undo :: proc(app: ^App, pad: int) {
 	if !undo_can_merge(app, .Pad, pad) {
-		push_undo_pad(app, pad, "參數")
+		push_undo_pad(app, pad, tr("Parameter", "參數"))
 	}
 }
 
@@ -119,7 +119,7 @@ param_undo :: proc(app: ^App, pad: int) {
 adjust_param :: proc(app: ^App, pad: int, id: Param_Id, dir: int, big: bool) {
 	p := &app.pads[pad]
 	if p.sample == nil {
-		toast(app, "這個墊子沒有聲音")
+		toast(app, tr("This pad has no sound", "這個墊子沒有聲音"))
 		return
 	}
 	param_undo(app, pad)
@@ -307,17 +307,17 @@ draw_pad_inspector :: proc(app: ^App, r: Rect, now: i64) {
 
 	box(s, r, th.border)
 	x := chip(s, r.x + 2, r.y, pad_id(idx), th.base, cat)
-	text_max(s, x + 1, r.y, p.name != "" ? p.name : "（空）", r.w - (x - r.x) - 4, th.fg, COLOR_KEEP, {.Bold})
+	text_max(s, x + 1, r.y, p.name != "" ? p.name : tr("(empty)", "（空）"), r.w - (x - r.x) - 4, th.fg, COLOR_KEEP, {.Bold})
 	if p.role != .None {
 		text_right(s, r.x + r.w - 3, r.y, role_name(p.role), mix(th.base, cat, 0.8))
 	}
 
 	in_r := inset(r, 2, 1)
 	if p.sample == nil {
-		text(s, in_r.x, in_r.y + 1, "這個墊子還沒有聲音。", th.dim)
-		text(s, in_r.x, in_r.y + 3, "· 拖一個音訊檔案到終端上", th.faint)
-		text(s, in_r.x, in_r.y + 4, "· Ctrl+O 開啟檔案", th.faint)
-		text(s, in_r.x, in_r.y + 5, "· 到 SAMPLE 檢視按 Ctrl+R 錄音", th.faint)
+		text(s, in_r.x, in_r.y + 1, tr("This pad has no sound yet.", "這個墊子還沒有聲音。"), th.dim)
+		text(s, in_r.x, in_r.y + 3, tr("· drag an audio file onto the terminal", "· 拖一個音訊檔案到終端上"), th.faint)
+		text(s, in_r.x, in_r.y + 4, tr("· Ctrl+O to open a file", "· Ctrl+O 開啟檔案"), th.faint)
+		text(s, in_r.x, in_r.y + 5, tr("· Ctrl+R in the SAMPLE view to record", "· 到 SAMPLE 檢視按 Ctrl+R 錄音"), th.faint)
 		return
 	}
 
@@ -355,7 +355,7 @@ draw_pad_inspector :: proc(app: ^App, r: Rect, now: i64) {
 	}
 
 	y := in_r.y + max(wave_h, 0)
-	info := fmt.tprintf("%.3f s · peak %.1f dB", f64(hi - lo) / SAMPLE_RATE, lin_to_db(p.sample.peak))
+	info := fmt.tprintf(tr("%.3f s · peak %.1f dB", "%.3f 秒 · 峰值 %.1f dB"), f64(hi - lo) / SAMPLE_RATE, lin_to_db(p.sample.peak))
 	text_max(s, in_r.x, y, info, in_r.w, th.faint)
 	y += 1
 	if show_mini_seq {
@@ -426,7 +426,7 @@ draw_mini_seq :: proc(app: ^App, r: Rect) {
 	if length <= 0 || cols < 8 || rows < 1 {
 		return
 	}
-	text(s, r.x, r.y, fmt.tprintf("P%02d · %d bars", app.cur_pat + 1, pat.bars), th.faint)
+	text(s, r.x, r.y, fmt.tprintf(tr("P%02d · %d bars", "P%02d · %d 小節"), app.cur_pat + 1, pat.bars), th.faint)
 
 	// loudest note per (lane, column), and which pad it belongs to
 	Cell :: struct {

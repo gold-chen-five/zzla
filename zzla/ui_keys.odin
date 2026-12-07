@@ -39,7 +39,7 @@ handle_ui_event :: proc(app: ^App, ev: ^UI_Event) {
 			g_last_browse_dir = fmt.aprint(path)
 			open_files(app, app.selected)
 		} else {
-			toast(app, "貼上的不是音訊檔案路徑（把檔案拖進終端即可匯入）")
+			toast(app, tr("The pasted text is not an audio file path (drag a file onto the terminal to import it)", "貼上的不是音訊檔案路徑（把檔案拖進終端即可匯入）"))
 		}
 	case .Key:
 		handle_key(app, ev.key)
@@ -62,7 +62,7 @@ request_quit :: proc(app: ^App) {
 	now := now_ns()
 	if app.dirty && now - app.quit_armed_t > 2_500_000_000 {
 		app.quit_armed_t = now
-		toast(app, "有未儲存的修改：再按一次 Ctrl+Q 退出，或 Ctrl+S 儲存", true)
+		toast(app, tr("Unsaved changes: press Ctrl+Q again to quit, or Ctrl+S to save", "有未儲存的修改：再按一次 Ctrl+Q 退出，或 Ctrl+S 儲存"), true)
 		return
 	}
 	app.quit = true
@@ -157,7 +157,7 @@ handle_key :: proc(app: ^App, k: Key_Event) {
 			return
 		case 'm':
 			set_metronome(app, !app.metro)
-			toastf(app, "節拍器：%s", app.metro ? "開" : "關")
+			toastf(app, tr("Metronome: %s", "節拍器：%s"), app.metro ? tr("on", "開") : tr("off", "關"))
 			return
 		case 'o':
 			open_files(app, app.selected)
@@ -165,7 +165,7 @@ handle_key :: proc(app: ^App, k: Key_Event) {
 		case 'e':
 			app.erase_mode = !app.erase_mode
 			update_input_mode(app)
-			toast(app, app.erase_mode ? "擦除模式：按住墊子會擦掉正在經過的音符（再按 Ctrl+E 關閉）" : "擦除模式關閉")
+			toast(app, app.erase_mode ? tr("Erase mode: hold a pad to erase its notes as they pass (Ctrl+E to turn off)", "擦除模式：按住墊子會擦掉正在經過的音符（再按 Ctrl+E 關閉）") : tr("Erase mode off", "擦除模式關閉"))
 			return
 		case 't':
 			tap_tempo(app)
@@ -203,7 +203,7 @@ handle_key :: proc(app: ^App, k: Key_Event) {
 			cancel_sample_recording(app)
 		} else if app.rec {
 			set_record(app, false)
-			toast(app, "錄音結束")
+			toast(app, tr("Recording stopped", "錄音結束"))
 		} else if app.erase_mode {
 			app.erase_mode = false
 			update_input_mode(app)
@@ -229,15 +229,15 @@ toggle_play :: proc(app: ^App) {
 toggle_seq_record :: proc(app: ^App) {
 	if app.rec {
 		set_record(app, false)
-		toast(app, "錄音結束（Ctrl+Z 復原這一輪）")
+		toast(app, tr("Recording stopped (Ctrl+Z undoes this pass)", "錄音結束（Ctrl+Z 復原這一輪）"))
 		return
 	}
 	set_record(app, true)
 	if !app.playing {
 		transport_play(app)
-		toast(app, app.cfg.count_in ? "預備拍一小節後開始錄音" : "開始錄音")
+		toast(app, app.cfg.count_in ? tr("Recording starts after one bar of count-in", "預備拍一小節後開始錄音") : tr("Recording", "開始錄音"))
 	} else {
-		toast(app, "疊錄中")
+		toast(app, tr("Overdubbing", "疊錄中"))
 	}
 }
 
@@ -245,7 +245,7 @@ cancel_sample_recording :: proc(app: ^App) {
 	audio_in_close(&app.ain)
 	app.rec_state = .Idle
 	clear(&app.rec_buf)
-	toast(app, "錄音已取消")
+	toast(app, tr("Recording cancelled", "錄音已取消"))
 	control_event(&app.ctl, "sample.record", `{"state":"cancelled"}`)
 }
 

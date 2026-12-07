@@ -19,7 +19,7 @@ project_load :: proc(app: ^App, dir: string) -> bool {
 	kit_name, _ := ini_get(&ini, "project", "kit")
 	ref, rok := kit_resolve(kit_name)
 	if !rok {
-		toastf(app, "專案用的鼓組 '%s' 找不到，改用 basic", kit_name)
+		toastf(app, tr("The project's kit '%s' was not found, using basic", "專案用的鼓組 '%s' 找不到，改用 basic"), kit_name)
 		ref = Kit_Ref{BUILTIN_KIT_NAME, "", true}
 	}
 	if !load_kit(app, ref, false) do load_kit(app, Kit_Ref{BUILTIN_KIT_NAME, "", true}, false)
@@ -93,7 +93,7 @@ project_load :: proc(app: ^App, dir: string) -> bool {
 project_save :: proc(app: ^App) -> bool {
 	dir := app.project_dir
 	if !ensure_dir(path_join(dir, "samples", allocator = context.temp_allocator)) || !ensure_dir(path_join(dir, "patterns", allocator = context.temp_allocator)) {
-		toastf(app, "無法建立專案目錄 %s", dir)
+		toastf(app, tr("Cannot create the project folder %s", "無法建立專案目錄 %s"), dir)
 		return false
 	}
 	// user samples that are not on disk yet
@@ -105,7 +105,7 @@ project_save :: proc(app: ^App) -> bool {
 			p.saved_path = rel
 		} else {
 			delete(rel)
-			toastf(app, "無法儲存 %s 的取樣", pad_id(i))
+			toastf(app, tr("Cannot save the sample of %s", "無法儲存 %s 的取樣"), pad_id(i))
 		}
 	}
 	b := strings.builder_make(context.temp_allocator)
@@ -124,7 +124,7 @@ project_save :: proc(app: ^App) -> bool {
 			pp.gain_db, pp.pan, pp.tune, pp.start, pp.end, pad_mode_name(pp.mode), pp.choke, pp.reverse, pp.attack_ms, pp.release_ms, pp.vel_sens)
 	}
 	if !write_file(path_join(dir, "project.ini", allocator = context.temp_allocator), strings.to_string(b)) {
-		toast(app, "無法寫入 project.ini", true)
+		toast(app, tr("Cannot write project.ini", "無法寫入 project.ini"), true)
 		return false
 	}
 	for i in 0 ..< MAX_PATTERNS {
@@ -138,7 +138,7 @@ project_save :: proc(app: ^App) -> bool {
 		write_file(path, text)
 	}
 	app.dirty = false
-	toastf(app, "已儲存到 %s", dir)
+	toastf(app, tr("Saved to %s", "已儲存到 %s"), dir)
 	return true
 }
 

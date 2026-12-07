@@ -111,7 +111,7 @@ draw_kits_view :: proc(app: ^App, r: Rect) {
 	in_r := inset(r, 2, 0)
 	list_w := clamp(in_r.w / 4, 22, 34)
 	// list
-	text(s, in_r.x, in_r.y, "鼓組", th.dim, COLOR_KEEP, {.Bold})
+	text(s, in_r.x, in_r.y, tr("Kits", "鼓組"), th.dim, COLOR_KEEP, {.Bold})
 	text_right(s, in_r.x + list_w - 2, in_r.y, fmt.tprintf("%d", len(app.kits)), th.faint)
 	ly := in_r.y + 2
 	lh := in_r.h - 4
@@ -126,10 +126,10 @@ draw_kits_view :: proc(app: ^App, r: Rect) {
 		if sel do fill(s, Rect{in_r.x - 1, y, list_w, 1}, ' ', th.fg, th.panel2)
 		put(s, in_r.x, y, sel ? '▸' : ' ', th.accent)
 		x := text_max(s, in_r.x + 2, y, k.name, list_w - 8, sel ? th.fg : th.dim, COLOR_KEEP, sel ? {.Bold} : {})
-		if k.builtin do text(s, x + 1, y, "內建", th.faint)
+		if k.builtin do text(s, x + 1, y, tr("built-in", "內建"), th.faint)
 		if loaded do text_right(s, in_r.x + list_w - 2, y, "●", th.ok)
 	}
-	text(s, in_r.x, in_r.y + in_r.h - 1, "⏎ 載入  F3 選單", th.faint)
+	text(s, in_r.x, in_r.y + in_r.h - 1, tr("⏎ load  F3 menu", "⏎ 載入  F3 選單"), th.faint)
 	vline(s, in_r.x + list_w, in_r.y, in_r.h, th.border)
 
 	// preview
@@ -138,18 +138,18 @@ draw_kits_view :: proc(app: ^App, r: Rect) {
 	ref := app.kits[app.kits_sel]
 	kp := &app.kit_preview
 	x := text(s, pr.x, pr.y, ref.name, th.fg, COLOR_KEEP, {.Bold})
-	if kp.ok && kp.author != "" do x = text(s, x + 2, pr.y, fmt.tprintf("by %s", kp.author), th.faint)
-	if kp.ok do x = text(s, x + 2, pr.y, fmt.tprintf("%d 個聲音", kp.n_pads), th.faint)
-	text_right(s, pr.x + pr.w, pr.y, ref.builtin ? "內建（編譯在程式裡）" : ref.path, th.faint)
+	if kp.ok && kp.author != "" do x = text(s, x + 2, pr.y, fmt.tprintf(tr("by %s", "作者 %s"), kp.author), th.faint)
+	if kp.ok do x = text(s, x + 2, pr.y, fmt.tprintf(tr("%d sounds", "%d 個聲音"), kp.n_pads), th.faint)
+	text_right_fit(s, x + 3, pr.x + pr.w, pr.y, ref.builtin ? tr("built-in (compiled into zzla)", "內建（編譯在程式裡）") : ref.path, th.faint)
 	if kp.key != kit_ref_key(ref) {
-		text(s, pr.x, pr.y + 2, "合成中…", th.dim)
+		text(s, pr.x, pr.y + 2, tr("synthesizing…", "合成中…"), th.dim)
 		return
 	}
 	if !kp.ok {
 		box(s, Rect{pr.x, pr.y + 2, pr.w, 5}, th.rec)
-		chip(s, pr.x + 2, pr.y + 2, "無法載入", th.base, th.rec)
-		text_max(s, pr.x + 2, pr.y + 3, kp.err_line > 0 ? fmt.tprintf("kit.ini 第 %d 行：%s", kp.err_line, kp.err) : kp.err, pr.w - 4, th.fg)
-		text_max(s, pr.x + 2, pr.y + 5, "修好檔案後會自動重新讀取；也可以跑 zzla kit check 看完整錯誤", pr.w - 4, th.faint)
+		chip(s, pr.x + 2, pr.y + 2, tr("cannot load", "無法載入"), th.base, th.rec)
+		text_max(s, pr.x + 2, pr.y + 3, kp.err_line > 0 ? fmt.tprintf(tr("kit.ini line %d: %s", "kit.ini 第 %d 行：%s"), kp.err_line, kp.err) : kp.err, pr.w - 4, th.fg)
+		text_max(s, pr.x + 2, pr.y + 5, tr("Fix the file and it reloads by itself; run zzla kit check to see every error", "修好檔案後會自動重新讀取；也可以跑 zzla kit check 看完整錯誤"), pr.w - 4, th.faint)
 		return
 	}
 	// thumbnails: bank A of the kit as a 4x4 grid (MPC order) + other banks summary
@@ -182,5 +182,5 @@ draw_kits_view :: proc(app: ^App, r: Rect) {
 			more += 1
 		}
 	}
-	if more > 0 do text(s, gr.x, gr.y + 4 * ch, fmt.tprintf("另外 Bank B–D 還有 %d 個聲音", more), th.faint)
+	if more > 0 do text(s, gr.x, gr.y + 4 * ch, fmt.tprintf(tr("plus %d sounds in banks B–D", "另外 Bank B–D 還有 %d 個聲音"), more), th.faint)
 }

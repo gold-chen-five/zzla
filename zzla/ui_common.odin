@@ -75,8 +75,8 @@ draw_frame :: proc(app: ^App) {
 	W := s.w
 	H := s.h
 	if W < 60 || H < 16 {
-		text_center(s, Rect{0, 0, W, H}, H / 2, "zzla：終端太小了（至少 60×16）", th.fg)
-		text_center(s, Rect{0, 0, W, H}, H / 2 + 1, fmt.tprintf("現在 %d×%d", W, H), th.dim)
+		text_center(s, Rect{0, 0, W, H}, H / 2, tr("zzla: the terminal is too small (needs 60×16)", "zzla：終端太小了（至少 60×16）"), th.fg)
+		text_center(s, Rect{0, 0, W, H}, H / 2 + 1, fmt.tprintf(tr("now %d×%d", "現在 %d×%d"), W, H), th.dim)
 	} else {
 		draw_header(app, now)
 		strip_h := H >= 34 ? 3 : (H >= 22 ? 2 : 1)
@@ -113,10 +113,10 @@ draw_header :: proc(app: ^App, now: i64) {
 	fill(s, Rect{0, 0, s.w, 1}, ' ', th.fg, th.panel)
 	x := chip(s, 0, 0, "◉ zzla", th.base, th.accent)
 	x = text(s, x + 1, 0, app.kit.name, th.fg, th.panel, {.Bold})
-	if app.kit_ref.builtin do x = text(s, x + 1, 0, "builtin", th.faint, th.panel)
+	if app.kit_ref.builtin do x = text(s, x + 1, 0, tr("built-in", "內建"), th.faint, th.panel)
 	x = text(s, x + 2, 0, fmt.tprintf("Bank %c", 'A' + app.bank), th.dim, th.panel)
 	x = text(s, x + 2, 0, fmt.tprintf("P%02d", app.cur_pat + 1), th.dim, th.panel)
-	if app.dirty do x = text(s, x + 2, 0, "● 未儲存", mix(th.panel, th.warn, 0.8), th.panel)
+	if app.dirty do x = text(s, x + 2, 0, tr("● unsaved", "● 未儲存"), mix(th.panel, th.warn, 0.8), th.panel)
 
 	// right side, built from the right edge
 	p := cur_pattern(app)
@@ -124,7 +124,7 @@ draw_header :: proc(app: ^App, now: i64) {
 	playing := sync.atomic_load(&app.engine.pub_playing)
 	rx := s.w - 1
 	rx = text_right(s, rx, 0, fmt.tprintf("q %s", quantize_name(app.cfg.quantize)), th.dim, th.panel) - 2
-	if app.metro do rx = text_right(s, rx, 0, "♩ metro", th.dim, th.panel) - 2
+	if app.metro do rx = text_right(s, rx, 0, tr("♩ metro", "♩ 節拍器"), th.dim, th.panel) - 2
 	pos := "1.1.1"
 	if playing {
 		if tick < 0 {
@@ -162,7 +162,7 @@ draw_top_strip :: proc(app: ^App, r: Rect) {
 	}
 	if r.h >= 3 {
 		active := sync.atomic_load(&app.engine.pub_active)
-		text(s, r.x + 1, r.y + 2, fmt.tprintf("%d voices  %s", active, lin_to_db(max(app.hold_l, app.hold_r)) > -60 ? fmt.tprintf("%.1f dB", lin_to_db(max(app.hold_l, app.hold_r))) : "-∞ dB"), th.faint)
+		text(s, r.x + 1, r.y + 2, fmt.tprintf(tr(active == 1 ? "%d voice  %s" : "%d voices  %s", "%d 個聲音  %s"), active, lin_to_db(max(app.hold_l, app.hold_r)) > -60 ? fmt.tprintf("%.1f dB", lin_to_db(max(app.hold_l, app.hold_r))) : "-∞ dB"), th.faint)
 	}
 	vline(s, r.x + mw, r.y, r.h, th.border, '│')
 	rest := Rect{r.x + mw + 2, r.y, r.w - mw - 3, r.h}
@@ -188,12 +188,12 @@ draw_top_strip :: proc(app: ^App, r: Rect) {
 	}
 }
 
-VIEW_HINTS := [View]string{
-	.Pads = "↑↓ 參數  ←→ 調整  ⏎ 試聽  ^←→ 選墊子",
-	.Sample = "↑↓ 起點/終點  ←→ 移動  ^↑↓ 縮放  ⏎ 動作  ^R 錄音  ^O 匯入",
-	.Seq = "方向鍵 移動  ⏎ 加音符  ⌫ 清除  ^↑↓ 欄位  ^←→ 調整",
-	.Kits = "↑↓ 選擇  ⏎ 載入",
-	.Settings = "↑↓ 選擇  ←→ 修改  ⏎ 執行",
+VIEW_HINTS := [View]Bilingual{
+	.Pads     = {"↑↓ param  ←→ adjust  ⏎ audition  ^←→ pad", "↑↓ 參數  ←→ 調整  ⏎ 試聽  ^←→ 選墊子"},
+	.Sample   = {"↑↓ start/end  ←→ move  ^↑↓ zoom  ⏎ actions  ^R record  ^O import", "↑↓ 起點/終點  ←→ 移動  ^↑↓ 縮放  ⏎ 動作  ^R 錄音  ^O 匯入"},
+	.Seq      = {"arrows move  ⏎ add note  ⌫ delete  ^↑↓ field  ^←→ adjust", "方向鍵 移動  ⏎ 加音符  ⌫ 清除  ^↑↓ 欄位  ^←→ 調整"},
+	.Kits     = {"↑↓ select  ⏎ load", "↑↓ 選擇  ⏎ 載入"},
+	.Settings = {"↑↓ select  ←→ change  ⏎ run", "↑↓ 選擇  ←→ 修改  ⏎ 執行"},
 }
 
 draw_footer :: proc(app: ^App) {
@@ -218,13 +218,13 @@ draw_footer :: proc(app: ^App) {
 		rs = fmt.tprintf("%s %df %.1fms · xrun %d", app.audio.backend, app.audio.period, ms, xr)
 		col := xr > 0 ? th.warn : th.faint
 		rx := text_right(s, s.w - 1, y, rs, col, th.panel)
-		if app.bluetooth do chip(s, rx - 14, y, "藍牙!", th.base, th.rec)
+		if app.bluetooth do chip(s, rx - 14, y, tr("BT!", "藍牙!"), th.base, th.rec)
 		if app.midi.devices > 0 do text_right(s, rx - 1, y, fmt.tprintf("MIDI×%d ", app.midi.devices), th.dim, th.panel)
 	} else {
-		rs = "無音訊輸出"
+		rs = tr("no audio output", "無音訊輸出")
 		chip(s, s.w - 12, y, rs, th.base, th.rec)
 	}
-	hint := fmt.tprintf("%s  ·  ^Space 播放  F1 說明", VIEW_HINTS[app.view])
+	hint := fmt.tprintf(tr("%s  ·  ^Space play  F1 help", "%s  ·  ^Space 播放  F1 說明"), tr(VIEW_HINTS[app.view]))
 	max_w := s.w - x - text_width(rs) - 4
 	text_max(s, x, y, hint, max_w, th.faint, th.panel)
 }

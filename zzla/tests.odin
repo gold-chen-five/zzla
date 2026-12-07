@@ -4,6 +4,7 @@
 package zzla
 
 import "core:math"
+import "core:os"
 import "core:strings"
 import "core:testing"
 
@@ -327,6 +328,45 @@ test_render_timing :: proc(t: ^testing.T) {
 			break
 		}
 		testing.expectf(t, math.abs(an.onsets_ms[i] - w) < 1, "onset %d at %.2f ms, expected %.0f ms", i, an.onsets_ms[i], w)
+	}
+}
+
+// ================================================================ interface language
+
+@(test)
+test_language_setting :: proc(t: ^testing.T) {
+	testing.expect_value(t, lang_resolve("en"), Lang.En)
+	testing.expect_value(t, lang_resolve("zh-TW"), Lang.Zh_TW)
+
+	saved, had := os.lookup_env("LC_ALL", context.temp_allocator)
+	defer if had {
+		os.set_env("LC_ALL", saved)
+	} else {
+		os.unset_env("LC_ALL")
+	}
+	os.set_env("LC_ALL", "zh_TW.UTF-8")
+	testing.expect_value(t, lang_resolve("auto"), Lang.Zh_TW)
+	os.set_env("LC_ALL", "zh_CN.UTF-8")
+	testing.expect_value(t, lang_resolve("auto"), Lang.Zh_TW)
+	os.set_env("LC_ALL", "en_US.UTF-8")
+	testing.expect_value(t, lang_resolve("auto"), Lang.En)
+}
+
+@(test)
+test_every_ui_text_has_both_languages :: proc(t: ^testing.T) {
+	both :: proc(t: ^testing.T, b: Bilingual, what: any) {
+		testing.expectf(t, b.en != "" && b.zh != "", "%v is missing a language: %v", what, b)
+	}
+	for b, s in SETTING_NAMES do both(t, b, s)
+	for b, s in SETTING_HELP do both(t, b, s)
+	for b, v in VIEW_HINTS do both(t, b, v)
+	for b, f in SEQ_FIELD_NAMES do both(t, b, f)
+
+	en, zh := HELP_LINES[.En], HELP_LINES[.Zh_TW]
+	testing.expect_value(t, len(en), len(zh))
+	for i in 0 ..< min(len(en), len(zh)) {
+		testing.expectf(t, strings.has_prefix(en[i], "# ") == strings.has_prefix(zh[i], "# "),
+			"help line %d: headings do not line up (%q / %q)", i + 1, en[i], zh[i])
 	}
 }
 

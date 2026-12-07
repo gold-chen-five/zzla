@@ -1,6 +1,7 @@
 package zzla
 
 import "core:fmt"
+import "core:slice"
 import "core:strconv"
 import "core:strings"
 
@@ -12,6 +13,7 @@ Config :: struct {
 	velocity:       int,
 	accent:         int,
 	theme:          string,
+	language:       string, // auto | en | zh-TW
 	fps:            int,
 	top:            Top_Display,
 	rec_threshold:  f32, // dBFS
@@ -25,6 +27,7 @@ Config :: struct {
 config_default :: proc() -> Config {
 	return Config{
 		period = 64, backend = strings.clone("auto"), velocity = 100, accent = 127, theme = strings.clone("auto"), fps = 60,
+		language = strings.clone("auto"),
 		top = .Scope, rec_threshold = -40, rec_max_sec = 60, metro_volume = 0.5, count_in = true,
 		quantize = .Q16,
 	}
@@ -63,7 +66,15 @@ config_load :: proc(diags: ^[dynamic]Diag) -> Config {
 			if nok && n >= 1 && n <= 127 do c.accent = n
 			else do bad = true
 		case "ui.theme":
+			delete(c.theme)
 			c.theme = strings.clone(v)
+		case "ui.language":
+			if slice.contains(LANGUAGE_SETTINGS[:], v) {
+				delete(c.language)
+				c.language = strings.clone(v)
+			} else {
+				bad = true
+			}
 		case "ui.fps":
 			n, nok := strconv.parse_int(v)
 			if nok && n >= 20 && n <= 240 do c.fps = n
@@ -105,7 +116,7 @@ config_save :: proc(c: ^Config) -> bool {
 	strings.write_string(&b, "; zzla settings (also editable in the SETTINGS view)\n\n")
 	fmt.sbprintf(&b, "[audio]\nperiod  = %d        ; 32 | 64 | 128 | 256 | 512 frames\nbackend = %s      ; auto | jack | alsa | pulse\n\n", c.period, c.backend)
 	fmt.sbprintf(&b, "[play]\nvelocity = %d\naccent   = %d       ; with Shift held\nquantize = %s\n\n", c.velocity, c.accent, quantize_name(c.quantize))
-	fmt.sbprintf(&b, "[ui]\ntheme = %s          ; auto | tape | night | paper (or ~/.config/zzla/theme.ini)\nfps   = %d\ntop   = %s\n\n", c.theme, c.fps, c.top == .Spectrum ? "spectrum" : "scope")
+	fmt.sbprintf(&b, "[ui]\nlanguage = %s     ; auto | en | zh-TW\ntheme    = %s     ; auto | tape | night | paper | custom (~/.config/zzla/theme.ini)\nfps      = %d\ntop      = %s\n\n", c.language, c.theme, c.fps, c.top == .Spectrum ? "spectrum" : "scope")
 	fmt.sbprintf(&b, "[record]\nthreshold   = %.0fdB\nmax_seconds = %.0f\nsource      = %s\n\n", c.rec_threshold, c.rec_max_sec, c.rec_source)
 	fmt.sbprintf(&b, "[metronome]\nvolume   = %.2f\ncount_in = %s\n", c.metro_volume, c.count_in ? "on" : "off")
 	ensure_dir(config_dir())

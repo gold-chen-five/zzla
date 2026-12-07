@@ -15,7 +15,7 @@ rec_source_ptr :: proc(app: ^App) -> ^Capture_Source {
 
 rec_source_name :: proc(app: ^App) -> string {
 	s := rec_source_ptr(app)
-	if s == nil do return "預設輸入（麥克風）"
+	if s == nil do return tr("Default input (microphone)", "預設輸入（麥克風）")
 	return s.name
 }
 
@@ -47,7 +47,7 @@ sample_record_toggle :: proc(app: ^App) {
 	app.rec_target = app.selected
 	app.rec_state = .Armed
 	app.rec_started = now_ns()
-	toastf(app, "錄音待命：聲音超過 %.0f dBFS 就開始（來源：%s）", app.cfg.rec_threshold, rec_source_name(app))
+	toastf(app, tr("Recording armed: starts when the sound goes above %.0f dBFS (source: %s)", "錄音待命：聲音超過 %.0f dBFS 就開始（來源：%s）"), app.cfg.rec_threshold, rec_source_name(app))
 	app.need_draw = true
 }
 
@@ -96,7 +96,7 @@ recording_update :: proc(app: ^App) {
 	lv := transmute(f32)sync.atomic_exchange(&app.ain.level, 0)
 	app.rec_level = max(lv, app.rec_level * 0.85)
 	if app.rec_state == .Recording && len(app.rec_buf) / 2 >= max_frames {
-		toastf(app, "已達到最長錄音時間 %.0f 秒", app.cfg.rec_max_sec)
+		toastf(app, tr("Reached the maximum recording length (%.0f s)", "已達到最長錄音時間 %.0f 秒"), app.cfg.rec_max_sec)
 		sample_record_stop(app)
 	}
 }
@@ -108,7 +108,7 @@ sample_record_stop :: proc(app: ^App) {
 	app.rec_state = .Idle
 	app.need_draw = true
 	if state != .Recording || len(app.rec_buf) < 4 {
-		toast(app, "錄音已取消（沒有偵測到聲音）")
+		toast(app, tr("Recording cancelled (no sound detected)", "錄音已取消（沒有偵測到聲音）"))
 		control_event(&app.ctl, "sample.record", `{"state":"cancelled"}`)
 		return
 	}
@@ -120,11 +120,11 @@ sample_record_stop :: proc(app: ^App) {
 	clear(&app.rec_buf)
 	if s.frames < SAMPLE_RATE / 100 {
 		sample_free(s)
-		toast(app, "錄到的聲音太短，已丟棄")
+		toast(app, tr("The recording was too short and was discarded", "錄到的聲音太短，已丟棄"))
 		return
 	}
 	name := fmt.tprintf("rec %s", time_stamp()[9:])
-	assign_user_sample(app, app.rec_target, s, name, "錄音")
+	assign_user_sample(app, app.rec_target, s, name, tr("Record", "錄音"))
 	// save right away into the project
 	if ensure_dir(path_join(app.project_dir, "samples", allocator = context.temp_allocator)) {
 		rel := fmt.aprintf("samples/rec-%s.wav", time_stamp())
@@ -132,7 +132,7 @@ sample_record_stop :: proc(app: ^App) {
 			p := &app.pads[app.rec_target]
 			delete(p.saved_path)
 			p.saved_path = rel
-			toastf(app, "錄音 %.2f 秒 → %s，已存為 %s", f64(s.frames) / SAMPLE_RATE, pad_id(app.rec_target), rel)
+			toastf(app, tr("Recorded %.2f s → %s, saved as %s", "錄音 %.2f 秒 → %s，已存為 %s"), f64(s.frames) / SAMPLE_RATE, pad_id(app.rec_target), rel)
 		}
 	}
 	control_event(&app.ctl, "sample.record", fmt.tprintf(`{{"state":"done","pad":"%s","seconds":%.3f}}`, pad_id(app.rec_target), f64(s.frames) / SAMPLE_RATE))
@@ -170,8 +170,8 @@ import_file :: proc(app: ^App, path: string, pad: int) -> bool {
 	name := strings.trim_suffix(base_name(path), ".wav")
 	name = strings.trim_suffix(name, ".mp3")
 	name = strings.trim_suffix(name, ".flac")
-	assign_user_sample(app, pad, trimmed, name, "匯入")
-	toastf(app, "已載入 %s → %s（%.2f 秒）", base_name(path), pad_id(pad), f64(trimmed.frames) / SAMPLE_RATE)
+	assign_user_sample(app, pad, trimmed, name, tr("Import", "匯入"))
+	toastf(app, tr("Loaded %s → %s (%.2f s)", "已載入 %s → %s（%.2f 秒）"), base_name(path), pad_id(pad), f64(trimmed.frames) / SAMPLE_RATE)
 	return true
 }
 
@@ -194,37 +194,37 @@ Edit_Kind :: enum { Normalize, Reverse, Fade_In, Fade_Out, Crop }
 edit_pad :: proc(app: ^App, pad: int, kind: Edit_Kind) {
 	p := &app.pads[pad]
 	if p.sample == nil {
-		toast(app, "這個墊子沒有聲音")
+		toast(app, tr("This pad has no sound", "這個墊子沒有聲音"))
 		return
 	}
 	lo, hi := pad_sample_range(p)
 	if kind == .Reverse {
-		push_undo_pad(app, pad, "反向")
+		push_undo_pad(app, pad, tr("Reverse", "反向"))
 		p.params.reverse = !p.params.reverse
 		sync_pad(app, pad)
-		toastf(app, "%s 反向播放：%s", pad_id(pad), p.params.reverse ? "開" : "關")
+		toastf(app, tr("%s reverse: %s", "%s 反向播放：%s"), pad_id(pad), p.params.reverse ? tr("on", "開") : tr("off", "關"))
 		app.dirty = true
 		return
 	}
-	push_undo_pad(app, pad, "編輯")
+	push_undo_pad(app, pad, tr("Edit", "編輯"))
 	ns: ^Sample
 	params := p.params
 	label := ""
 	switch kind {
 	case .Normalize:
 		ns = sample_normalized(p.sample, lo, hi)
-		label = "標準化到 -1 dBFS"
+		label = tr("Normalize to -1 dBFS", "標準化到 -1 dBFS")
 	case .Fade_In:
 		ns = sample_faded(p.sample, lo, hi, true)
-		label = "淡入"
+		label = tr("Fade in", "淡入")
 	case .Fade_Out:
 		ns = sample_faded(p.sample, lo, hi, false)
-		label = "淡出"
+		label = tr("Fade out", "淡出")
 	case .Crop:
 		ns = sample_clone(p.sample, lo, hi)
 		params.start = 0
 		params.end = -1
-		label = "裁切到選取範圍"
+		label = tr("Crop to the markers", "裁切到選取範圍")
 	case .Reverse:
 	}
 	delete(ns.name)
@@ -238,7 +238,7 @@ edit_pad :: proc(app: ^App, pad: int, kind: Edit_Kind) {
 		app.smp_view0 = 0
 		app.smp_view1 = ns.frames
 	}
-	toastf(app, "%s：%s", pad_id(pad), label)
+	toastf(app, tr("%s: %s", "%s：%s"), pad_id(pad), label)
 	app.dirty = true
 	app.need_draw = true
 }
@@ -247,7 +247,7 @@ edit_pad :: proc(app: ^App, pad: int, kind: Edit_Kind) {
 slice_pad :: proc(app: ^App, pad: int, count: int, transients: bool, sensitivity: f32 = 0.5) -> int {
 	p := &app.pads[pad]
 	if p.sample == nil {
-		toast(app, "這個墊子沒有聲音")
+		toast(app, tr("This pad has no sound", "這個墊子沒有聲音"))
 		return 0
 	}
 	lo, hi := pad_sample_range(p)
@@ -270,10 +270,10 @@ slice_pad :: proc(app: ^App, pad: int, count: int, transients: bool, sensitivity
 		b := i + 1 < len(cuts) ? cuts[i + 1] : hi
 		if b - a < 64 do continue
 		piece := sample_slice_copy(src, a, b, fmt.tprintf("%s #%d", src_name, i + 1))
-		assign_user_sample(app, target, piece, piece.name, "切片")
+		assign_user_sample(app, target, piece, piece.name, tr("Slice", "切片"))
 		n += 1
 	}
 	clear(&app.slice_marks)
-	toastf(app, "切成 %d 片 → %s 到 %s", n, pad_id(pad), pad_id(min(pad + n - 1, NUM_PADS - 1)))
+	toastf(app, tr("Sliced into %d → %s to %s", "切成 %d 片 → %s 到 %s"), n, pad_id(pad), pad_id(min(pad + n - 1, NUM_PADS - 1)))
 	return n
 }

@@ -218,7 +218,7 @@ clean_stale_sockets :: proc(dir: string) {
 control_start :: proc(ctl: ^Control_Server, app: ^App) {
 	dir := runtime_dir()
 	if !ensure_dir(dir) {
-		toastf(app, "控制 socket 無法建立：%s", dir)
+		toastf(app, tr("Cannot create the control socket: %s", "控制 socket 無法建立：%s"), dir)
 		return
 	}
 	posix.chmod(strings.clone_to_cstring(dir, context.temp_allocator), {.IRUSR, .IWUSR, .IXUSR})
@@ -236,7 +236,7 @@ control_start :: proc(ctl: ^Control_Server, app: ^App) {
 	posix.umask(old)
 	if r != .OK {
 		posix.close(fd)
-		toastf(app, "控制 socket 無法繫結：%s", ctl.path)
+		toastf(app, tr("Cannot bind the control socket: %s", "控制 socket 無法繫結：%s"), ctl.path)
 		return
 	}
 	posix.chmod(cpath, {.IRUSR, .IWUSR})
@@ -728,7 +728,7 @@ ctl_exec :: proc(app: ^App, client: u64, cmd: string, args: json.Object, b: ^str
 			if ferr != "" do return ferr
 			src := &app.pads[from]
 			if src.sample == nil do return fmt.tprintf("%s is empty", pad_id(from))
-			assign_user_sample(app, idx, sample_clone(src.sample), src.name, "複製墊子")
+			assign_user_sample(app, idx, sample_clone(src.sample), src.name, tr("Copy pad", "複製墊子"))
 			app.pads[idx].params = src.params
 			app.pads[idx].role = src.role
 			sync_pad(app, idx)
