@@ -228,6 +228,7 @@ apply_theme :: proc(app: ^App) {
 		app.theme = theme_resolve(app.cfg.theme, &app.term)
 	}
 	for d in tdiags do toastf(app, "theme.ini:%d %s", d.line, d.msg)
+	term_set_background(&app.term, app.theme.bg)
 	screen_invalidate(&app.screen)
 }
 

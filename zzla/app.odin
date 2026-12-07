@@ -363,13 +363,7 @@ app_init :: proc(app: ^App, project_dir: string, headless, demo: bool) -> (ok: b
 
 	if !headless {
 		if !term_enter(&app.term) do return false, "zzla needs an interactive terminal (try `zzla serve` for headless use)"
-		tname := app.cfg.theme
-		tdiags := make([dynamic]Diag, context.temp_allocator)
-		if ut, uok := theme_load_user(path_join(config_dir(), "theme.ini", allocator = context.temp_allocator), &app.term, &tdiags); uok && tname == "custom" {
-			app.theme = ut
-		} else {
-			app.theme = theme_resolve(tname, &app.term)
-		}
+		apply_theme(app)
 		app.input.fd = app.term.in_fd
 		app.input.kitty = app.term.kitty_kb
 		update_input_mode(app)

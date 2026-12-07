@@ -21,6 +21,7 @@ Term :: struct {
 	has_fg:     bool,
 	has_bg:     bool,
 	fg, bg:     RGB,
+	bg_changed: bool,
 	palette:    [16]RGB,
 	pal_ok:     [16]bool,
 }
@@ -147,8 +148,26 @@ term_enter :: proc(t: ^Term) -> bool {
 	return true
 }
 
+// Sets the terminal's own background, which also covers its padding and the
+// pixels outside the cell grid. COLOR_DEFAULT puts the original back.
+term_set_background :: proc(t: ^Term, c: Color) {
+	if c != COLOR_DEFAULT {
+		term_write(t, fmt.tprintf("\x1b]11;#%06x\x1b\\", u32(c)))
+		t.bg_changed = true
+		return
+	}
+	if !t.bg_changed do return
+	t.bg_changed = false
+	if t.has_bg {
+		term_write(t, fmt.tprintf("\x1b]11;#%02x%02x%02x\x1b\\", t.bg.r, t.bg.g, t.bg.b))
+	} else {
+		term_write(t, "\x1b]111\x1b\\")
+	}
+}
+
 term_leave :: proc(t: ^Term) {
 	if !t.raw do return
+	term_set_background(t, COLOR_DEFAULT)
 	if t.kitty_kb do term_write(t, "\x1b[<u")
 	term_write(t, "\x1b[0m\x1b[?2004l\x1b[?7h\x1b[?25h\x1b[?1049l")
 	posix.tcsetattr(t.in_fd, .TCSAFLUSH, &t.orig)
