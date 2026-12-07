@@ -180,7 +180,7 @@ load_kit_for_cli :: proc(name: string, samples: ^[NUM_PADS]^Sample, k: ^Kit) -> 
 	}
 	diags := make([dynamic]Diag)
 	kk, kok := kit_load_ref(ref, &diags)
-	file := ref.builtin ? "builtin:lofi-basic" : ref.path
+	file := ref.builtin ? "builtin:basic" : ref.path
 	if !kok {
 		diags_print(diags[:], file)
 		return false
@@ -386,7 +386,7 @@ cmd_kit :: proc(argv: []string) -> int {
 			eprintf("zzla: kit '%s' not found\n", a.pos[1])
 			return 1
 		}
-		file := ref.builtin ? "builtin:lofi-basic/kit.ini" : ref.path
+		file := ref.builtin ? "builtin:basic/kit.ini" : ref.path
 		diags := make([dynamic]Diag)
 		k, kok := kit_load_ref(ref, &diags)
 		if kok do kit_convention_warnings(&k, &diags)

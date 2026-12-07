@@ -34,9 +34,9 @@ Ctl_Cmd :: struct {
 CTL_COMMANDS := [?]Ctl_Cmd{
 	{"status", "State of the running zzla: kit, pattern, bpm, transport, audio, selection.", nil},
 	{"help", "List every command with its arguments (JSON Schema).", nil},
-	{"kit.list", "List available kits (built-in lofi-basic + ~/.config/zzla/kits/*).", nil},
+	{"kit.list", "List available kits (built-in basic + ~/.config/zzla/kits/*).", nil},
 	{"kit.load", "Load a kit by name, directory or kit.ini path. User samples on pads the kit does not define are kept.", {
-		{"kit", .String, "kit name (e.g. lofi-basic), directory or kit.ini path", true},
+		{"kit", .String, "kit name (e.g. basic), directory or kit.ini path", true},
 	}},
 	{"kit.reload", "Reload the current kit from disk (after editing kit.ini).", nil},
 	{"pad.get", "Parameters of one pad, or a summary of all pads that have a sound.", {

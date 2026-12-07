@@ -19,7 +19,7 @@ Always verify your work with the tools; never claim a kit sounds right without r
 ## Workflow for a new kit
 
 ```sh
-zzla kit new dusty            # copies lofi-basic to ~/.config/zzla/kits/dusty/kit.ini
+zzla kit new dusty            # copies basic to ~/.config/zzla/kits/dusty/kit.ini
 $EDITOR ~/.config/zzla/kits/dusty/kit.ini
 zzla kit check dusty          # syntax + role convention; errors carry line numbers
 zzla kit build dusty          # synthesises every pad, flags SILENT / CLIPS
@@ -142,7 +142,7 @@ A06 | x.x. x.x. x.x. x.x. | x.x. x.x. x.X. x.x. |
   renders offline; `zzla analyze out.wav --json` gives peak / RMS / onsets.
 
 Groove tips: kick on 1 and the "and" of 3, snare on 2 and 4, hats on 8ths with an `o`
-before the snare, ghost snares (`o` on A14 in lofi-basic) on the 16th before a backbeat,
+before the snare, ghost snares (`o` on A14 in basic) on the 16th before a backbeat,
 swing 55–60 for lo-fi.
 
 ## Controlling the running app (`zzla ctl`)

@@ -19,12 +19,12 @@ Mcp_Tool :: struct {
 
 MCP_OFFLINE_TOOLS := [?]Mcp_Tool{
 	{"guide", "The zzla guide for AI: kit recipe syntax, pattern format, role convention, workflow. Read this first.", `{"type":"object","properties":{}}`},
-	{"kit_get", "Read a kit's kit.ini text (built-in lofi-basic or a user kit).", `{"type":"object","properties":{"kit":{"type":"string","description":"kit name or path"}},"required":["kit"]}`},
+	{"kit_get", "Read a kit's kit.ini text (built-in basic or a user kit).", `{"type":"object","properties":{"kit":{"type":"string","description":"kit name or path"}},"required":["kit"]}`},
 	{"kit_check", "Check kit.ini text (or an existing kit) for errors with line numbers and role-convention warnings. Does not save.", `{"type":"object","properties":{"text":{"type":"string","description":"kit.ini content"},"kit":{"type":"string","description":"or: an existing kit name/path"}}}`},
 	{"kit_save", "Save kit.ini text as ~/.config/zzla/kits/<name>/kit.ini after checking it. A running zzla reloads it automatically if it is the loaded kit.", `{"type":"object","properties":{"name":{"type":"string","description":"kit name (directory name)"},"text":{"type":"string","description":"kit.ini content"},"overwrite":{"type":"boolean","description":"replace an existing kit"}},"required":["name","text"]}`},
 	{"kit_audition", "Synthesise every pad of a kit, check levels (silent / clipping) and write one WAV with all sounds in a row.", `{"type":"object","properties":{"kit":{"type":"string","description":"kit name or path"},"out":{"type":"string","description":"output WAV path (optional)"}},"required":["kit"]}`},
 	{"pattern_check", "Check pattern text (zzla pattern format) and report notes/bars/bpm or errors with line numbers.", `{"type":"object","properties":{"text":{"type":"string","description":"pattern text"}},"required":["text"]}`},
-	{"render_pattern", "Render pattern text with a kit to a WAV file offline (no running zzla needed).", `{"type":"object","properties":{"text":{"type":"string","description":"pattern text"},"kit":{"type":"string","description":"kit name or path (default lofi-basic)"},"out":{"type":"string","description":"output WAV path"},"loops":{"type":"number","description":"repeat count (default 1)"}},"required":["text","out"]}`},
+	{"render_pattern", "Render pattern text with a kit to a WAV file offline (no running zzla needed).", `{"type":"object","properties":{"text":{"type":"string","description":"pattern text"},"kit":{"type":"string","description":"kit name or path (default basic)"},"out":{"type":"string","description":"output WAV path"},"loops":{"type":"number","description":"repeat count (default 1)"}},"required":["text","out"]}`},
 	{"analyze", "Analyse a WAV/MP3/FLAC file: length, peak, RMS, DC offset, clipped samples, onset times.", `{"type":"object","properties":{"file":{"type":"string","description":"audio file path"}},"required":["file"]}`},
 }
 

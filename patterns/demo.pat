@@ -1,4 +1,4 @@
-# zzla demo — a lazy lo-fi groove (lofi-basic kit)
+# zzla demo — a lazy lo-fi groove (basic kit)
 bpm   84
 swing 58
 bars  2

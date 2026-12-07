@@ -127,7 +127,7 @@ open_menu :: proc(app: ^App) {
 		m.title = strings.clone("鼓組")
 		menu_add(m, "載入", .Kit_Load, 0, "⏎")
 		menu_add(m, "重新掃描鼓組目錄", .Kit_Rescan)
-		menu_add(m, "新增鼓組（從 lofi-basic 複製）…", .Kit_New)
+		menu_add(m, "新增鼓組（從 basic 複製）…", .Kit_New)
 	case .Settings:
 		m.title = strings.clone("zzla")
 	}

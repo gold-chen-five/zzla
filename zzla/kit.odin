@@ -6,8 +6,8 @@ import "core:slice"
 import "core:strconv"
 import "core:strings"
 
-BUILTIN_KIT_NAME :: "lofi-basic"
-BUILTIN_KIT_INI :: #load("../kits/lofi-basic/kit.ini", string)
+BUILTIN_KIT_NAME :: "basic"
+BUILTIN_KIT_INI :: #load("../kits/basic/kit.ini", string)
 
 Pad_Mode :: enum u8 { Oneshot, Hold, Loop }
 
@@ -475,7 +475,7 @@ kit_new_from_template :: proc(name: string) -> (ini_path: string, err: string) {
 	ini := path_join(dir, "kit.ini")
 	if os.exists(ini) do return "", fmt.tprintf("%s already exists", ini)
 	if !ensure_dir(dir) do return "", fmt.tprintf("cannot create %s", dir)
-	text, _ := strings.replace(BUILTIN_KIT_INI, "name   = lofi-basic", fmt.tprintf("name   = %s", n), 1, context.temp_allocator)
+	text, _ := strings.replace(BUILTIN_KIT_INI, "name   = basic", fmt.tprintf("name   = %s", n), 1, context.temp_allocator)
 	text, _ = strings.replace(text, "author = zzla", "author = you", 1, context.temp_allocator)
 	if !write_file(ini, text) do return "", fmt.tprintf("cannot write %s", ini)
 	return ini, ""

@@ -531,7 +531,7 @@ load_kit :: proc(app: ^App, ref: Kit_Ref, keep_user := true) -> bool {
 	if !ok {
 		for d in diags {
 			if !d.warn {
-				toastf(app, "%s:%d %s", ref.builtin ? "lofi-basic" : base_name(dir_of(ref.path)), d.line, d.msg)
+				toastf(app, "%s:%d %s", ref.builtin ? "basic" : base_name(dir_of(ref.path)), d.line, d.msg)
 				break
 			}
 		}

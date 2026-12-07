@@ -19,7 +19,7 @@ project_load :: proc(app: ^App, dir: string) -> bool {
 	kit_name, _ := ini_get(&ini, "project", "kit")
 	ref, rok := kit_resolve(kit_name)
 	if !rok {
-		toastf(app, "專案用的鼓組 '%s' 找不到，改用 lofi-basic", kit_name)
+		toastf(app, "專案用的鼓組 '%s' 找不到，改用 basic", kit_name)
 		ref = Kit_Ref{BUILTIN_KIT_NAME, "", true}
 	}
 	if !load_kit(app, ref, false) do load_kit(app, Kit_Ref{BUILTIN_KIT_NAME, "", true}, false)

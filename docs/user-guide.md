@@ -136,7 +136,7 @@ F3 menu: type a BPM, clear the pattern, double its length, copy to the next patt
 
 The list of kits, with a preview of all their pad waveforms. `↑` `↓` select a kit and `Enter` loads it.
 
-F3 menu: rescan the kit folder, create a new kit (a copy of lofi-basic). zzla reloads a kit automatically when you save its `kit.ini`.
+F3 menu: rescan the kit folder, create a new kit (a copy of the `basic` kit). zzla reloads a kit automatically when you save its `kit.ini`.
 
 ### SETTINGS
 
@@ -208,7 +208,7 @@ P08 = semicolon
 A kit is one text file, `~/.config/zzla/kits/<name>/kit.ini`. Every sound is either a short synthesis recipe or a WAV file in the same folder.
 
 ```sh
-zzla kit new dusty                  # copy lofi-basic as a starting point
+zzla kit new dusty                  # start from a copy of basic
 $EDITOR ~/.config/zzla/kits/dusty/kit.ini
 zzla kit check dusty                # errors come with line numbers
 zzla kit audition dusty -o /tmp/dusty.wav   # all pads one after another
