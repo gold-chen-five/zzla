@@ -180,7 +180,7 @@ load_kit_for_cli :: proc(name: string, samples: ^[NUM_PADS]^Sample, k: ^Kit) -> 
 	}
 	diags := make([dynamic]Diag)
 	kk, kok := kit_load_ref(ref, &diags)
-	file := ref.builtin ? "builtin:basic" : ref.path
+	file := ref.builtin ? fmt.tprintf("builtin:%s", ref.name) : ref.path
 	if !kok {
 		diags_print(diags[:], file)
 		return false
@@ -331,8 +331,8 @@ cmd_pat :: proc(argv: []string) -> int {
 }
 
 KIT_USAGE :: `usage:
-  zzla kit list                       list kits (builtin + ~/.config/zzla/kits)
-  zzla kit new <name>                 create ~/.config/zzla/kits/<name>/kit.ini from the builtin kit
+  zzla kit list                       list kits (built-in + ~/.config/zzla/kits)
+  zzla kit new <name>                 create ~/.config/zzla/kits/<name>/kit.ini from the basic kit
   zzla kit check <kit>                check syntax + role convention (errors show line numbers)
   zzla kit build <kit>                check, then synthesise every sound and verify levels
   zzla kit audition <kit> [-o a.wav]  render all pads one after another
@@ -386,7 +386,7 @@ cmd_kit :: proc(argv: []string) -> int {
 			eprintf("zzla: kit '%s' not found\n", a.pos[1])
 			return 1
 		}
-		file := ref.builtin ? "builtin:basic/kit.ini" : ref.path
+		file := ref.builtin ? fmt.tprintf("builtin:%s/kit.ini", ref.name) : ref.path
 		diags := make([dynamic]Diag)
 		k, kok := kit_load_ref(ref, &diags)
 		if kok do kit_convention_warnings(&k, &diags)

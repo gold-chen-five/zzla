@@ -136,6 +136,17 @@ F3 menu: type a BPM, clear the pattern, double its length, copy to the next patt
 
 The list of kits, with a preview of all their pad waveforms. `↑` `↓` select a kit and `Enter` loads it.
 
+Built-in kits:
+
+| Kit | Style |
+|---|---|
+| `basic` | Lo-fi hip hop, 80–95 BPM |
+| `liquid` | Liquid drum & bass, 170–176 BPM: electric-piano chords (Am9, Fmaj7), pad, sub, ride, rain |
+| `jungle` | Jungle, 160–172 BPM: break kick and snare, ride, crash and reversed crash, reese, siren, rave stab |
+| `neuro` | Dark drum & bass, 172–176 BPM: hard kicks, big snare, reese, FM growl, impact, riser, zap |
+
+Each has an example groove in `patterns/`: `zzla render patterns/liquid.pat -k liquid -o liquid.wav`.
+
 F3 menu: rescan the kit folder, create a new kit (a copy of the `basic` kit). zzla reloads a kit automatically when you save its `kit.ini`.
 
 ### SETTINGS

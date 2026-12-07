@@ -6,8 +6,28 @@ import "core:slice"
 import "core:strconv"
 import "core:strings"
 
+// the kit used when nothing else is chosen
 BUILTIN_KIT_NAME :: "basic"
-BUILTIN_KIT_INI :: #load("../kits/basic/kit.ini", string)
+
+Builtin_Kit :: struct {
+	name, ini: string,
+}
+
+BUILTIN_KITS := [?]Builtin_Kit{
+	{"basic",  #load("../kits/basic/kit.ini", string)},
+	{"liquid", #load("../kits/liquid/kit.ini", string)},
+	{"jungle", #load("../kits/jungle/kit.ini", string)},
+	{"neuro",  #load("../kits/neuro/kit.ini", string)},
+}
+
+builtin_kit_ini :: proc(name: string) -> (ini: string, ok: bool) {
+	for b in BUILTIN_KITS {
+		if b.name == name {
+			return b.ini, true
+		}
+	}
+	return "", false
+}
 
 Pad_Mode :: enum u8 { Oneshot, Hold, Loop }
 
@@ -410,7 +430,9 @@ Kit_Ref :: struct {
 
 kit_list :: proc(allocator := context.allocator) -> [dynamic]Kit_Ref {
 	out := make([dynamic]Kit_Ref, allocator)
-	append(&out, Kit_Ref{strings.clone(BUILTIN_KIT_NAME, allocator), "", true})
+	for b in BUILTIN_KITS {
+		append(&out, Kit_Ref{strings.clone(b.name, allocator), "", true})
+	}
 	kd := kits_dir()
 	infos, err := os.read_all_directory_by_path(kd, context.temp_allocator)
 	if err == nil {
@@ -422,7 +444,7 @@ kit_list :: proc(allocator := context.allocator) -> [dynamic]Kit_Ref {
 		}
 		slice.sort(names[:])
 		for n in names {
-			if n == BUILTIN_KIT_NAME do continue
+			if _, builtin := builtin_kit_ini(n); builtin do continue
 			append(&out, Kit_Ref{strings.clone(n, allocator), path_join(kd, n, "kit.ini", allocator = allocator), false})
 		}
 	}
@@ -432,7 +454,9 @@ kit_list :: proc(allocator := context.allocator) -> [dynamic]Kit_Ref {
 // Resolves a kit name, directory, or kit.ini path.
 kit_resolve :: proc(name_or_path: string) -> (ref: Kit_Ref, ok: bool) {
 	s := strings.trim_space(name_or_path)
-	if s == "" || s == BUILTIN_KIT_NAME || s == "builtin" do return Kit_Ref{BUILTIN_KIT_NAME, "", true}, true
+	if s == "" || s == "builtin" do return Kit_Ref{BUILTIN_KIT_NAME, "", true}, true
+	name := strings.trim_prefix(s, "builtin:")
+	if _, builtin := builtin_kit_ini(name); builtin do return Kit_Ref{name, "", true}, true
 	p := expand_home(s)
 	if os.is_dir(p) {
 		ini := path_join(p, "kit.ini")
@@ -446,9 +470,14 @@ kit_resolve :: proc(name_or_path: string) -> (ref: Kit_Ref, ok: bool) {
 
 kit_load_ref :: proc(ref: Kit_Ref, diags: ^[dynamic]Diag) -> (k: Kit, ok: bool) {
 	if ref.builtin {
-		k, ok = kit_parse(BUILTIN_KIT_INI, "", diags)
+		ini, found := builtin_kit_ini(ref.name)
+		if !found {
+			append(diags, Diag{0, fmt.tprintf("no built-in kit '%s'", ref.name), false})
+			return {}, false
+		}
+		k, ok = kit_parse(ini, "", diags)
 		k.builtin = true
-		k.path = strings.clone("builtin:" + BUILTIN_KIT_NAME)
+		k.path = strings.concatenate({"builtin:", ref.name})
 		return
 	}
 	text, rok := read_file(ref.path)
@@ -463,7 +492,10 @@ kit_load_ref :: proc(ref: Kit_Ref, diags: ^[dynamic]Diag) -> (k: Kit, ok: bool) 
 }
 
 kit_text :: proc(ref: Kit_Ref) -> (string, bool) {
-	if ref.builtin do return strings.clone(BUILTIN_KIT_INI), true
+	if ref.builtin {
+		ini, found := builtin_kit_ini(ref.name)
+		return strings.clone(ini), found
+	}
 	return read_file(ref.path)
 }
 
@@ -475,7 +507,7 @@ kit_new_from_template :: proc(name: string) -> (ini_path: string, err: string) {
 	ini := path_join(dir, "kit.ini")
 	if os.exists(ini) do return "", fmt.tprintf("%s already exists", ini)
 	if !ensure_dir(dir) do return "", fmt.tprintf("cannot create %s", dir)
-	text, _ := strings.replace(BUILTIN_KIT_INI, "name   = basic", fmt.tprintf("name   = %s", n), 1, context.temp_allocator)
+	text, _ := strings.replace(BUILTIN_KITS[0].ini, "name   = basic", fmt.tprintf("name   = %s", n), 1, context.temp_allocator)
 	text, _ = strings.replace(text, "author = zzla", "author = you", 1, context.temp_allocator)
 	if !write_file(ini, text) do return "", fmt.tprintf("cannot write %s", ini)
 	return ini, ""

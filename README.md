@@ -3,7 +3,7 @@
 A lo-fi sampler and finger-drum machine for the terminal, written in Odin.
 
 - 64 pads (4 banks), configurable keys; default home row `f d s a` / `j k l ;` / `r e w q` / `u i o p`
-- Built-in kit synthesized from text recipes
+- Four built-in kits synthesized from text recipes: basic (lo-fi), liquid, jungle, neuro (drum & bass)
 - Sampling: import wav/mp3/flac, record from mic or system audio, slice
 - Sequencer with quantized overdub, swing and undo
 - Low latency: 64-frame period (1.33 ms) on JACK/PipeWire

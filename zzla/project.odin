@@ -110,7 +110,7 @@ project_save :: proc(app: ^App) -> bool {
 	}
 	b := strings.builder_make(context.temp_allocator)
 	strings.write_string(&b, "; zzla project\n[project]\n")
-	kit := app.kit_ref.builtin ? BUILTIN_KIT_NAME : app.kit_ref.path
+	kit := app.kit_ref.builtin ? app.kit_ref.name : app.kit_ref.path
 	fmt.sbprintf(&b, "kit       = %s\npattern   = %d\nbank      = %c\nmetronome = %s\n", kit, app.cur_pat + 1, 'A' + app.bank, app.metro ? "on" : "off")
 	for &p, i in app.pads {
 		if p.sample == nil do continue

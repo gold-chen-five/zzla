@@ -16,6 +16,12 @@ a 96 PPQN step sequencer, everything driven from the keyboard. You can:
 Always verify your work with the tools; never claim a kit sounds right without running
 `zzla kit build` / `audition` and reading the numbers.
 
+## Built-in kits
+
+`basic` (lo-fi hip hop), `liquid` (liquid drum & bass), `jungle`, `neuro` (dark drum & bass).
+All follow the role convention below. `zzla kit export liquid /tmp/x` writes one out as a
+starting point; `patterns/*.pat` has a groove for each.
+
 ## Workflow for a new kit
 
 ```sh

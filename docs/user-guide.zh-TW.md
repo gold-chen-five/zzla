@@ -142,6 +142,17 @@ F3 選單：輸入 BPM、清空 pattern、小節數加倍、複製到下一個 p
 
 鼓組清單，右邊會預覽每個墊子的波形。`↑` `↓` 選鼓組，`Enter` 載入。
 
+內建鼓組：
+
+| 鼓組 | 風格 |
+|---|---|
+| `basic` | Lo-fi hip hop，80–95 BPM |
+| `liquid` | Liquid drum & bass，170–176 BPM：電鋼琴和弦（Am9、Fmaj7）、pad、sub、ride、雨聲 |
+| `jungle` | Jungle，160–172 BPM：break 的大鼓和小鼓、ride、crash 和反轉 crash、reese、警笛、rave stab |
+| `neuro` | 暗黑 drum & bass，172–176 BPM：硬大鼓、厚小鼓、reese、FM growl、impact、riser、zap |
+
+每組都在 `patterns/` 附一個範例節奏：`zzla render patterns/liquid.pat -k liquid -o liquid.wav`。
+
 F3 選單：重新掃描鼓組資料夾、新增鼓組（複製 `basic` 鼓組）。鼓組的 `kit.ini` 存檔後，zzla 會自動重新載入。
 
 ### SETTINGS

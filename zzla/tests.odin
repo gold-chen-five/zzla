@@ -47,13 +47,16 @@ test_kit_error_points_at_the_line :: proc(t: ^testing.T) {
 }
 
 @(test)
-test_builtin_kit_follows_the_role_convention :: proc(t: ^testing.T) {
-	diags := make([dynamic]Diag, context.temp_allocator)
-	k, ok := kit_parse(BUILTIN_KIT_INI, "", &diags)
-	defer kit_destroy(&k)
-	testing.expect(t, ok)
-	kit_convention_warnings(&k, &diags)
-	testing.expectf(t, len(diags) == 0, "builtin kit should have no diagnostics, got %v", diags[:])
+test_builtin_kits_follow_the_role_convention :: proc(t: ^testing.T) {
+	for b in BUILTIN_KITS {
+		diags := make([dynamic]Diag, context.temp_allocator)
+		k, ok := kit_parse(b.ini, "", &diags)
+		defer kit_destroy(&k)
+		testing.expectf(t, ok, "%s does not parse: %v", b.name, diags[:])
+		testing.expect_value(t, k.name, b.name)
+		kit_convention_warnings(&k, &diags)
+		testing.expectf(t, len(diags) == 0, "%s should have no diagnostics, got %v", b.name, diags[:])
+	}
 }
 
 @(test)
@@ -244,7 +247,7 @@ test_ctl_args_from_command_line :: proc(t: ^testing.T) {
 @(private = "file")
 build_builtin :: proc(samples: ^[NUM_PADS]^Sample) -> (k: Kit, ok: bool) {
 	diags := make([dynamic]Diag, context.temp_allocator)
-	k, ok = kit_parse(BUILTIN_KIT_INI, "", &diags)
+	k, ok = kit_parse(BUILTIN_KITS[0].ini, "", &diags)
 	if ok {
 		ok = kit_build_samples(&k, samples, &diags)
 	}

@@ -638,7 +638,7 @@ ctl_exec :: proc(app: ^App, client: u64, cmd: string, args: json.Object, b: ^str
 		if cmd == "kit.load" {
 			name, _ = arg_string(args, "kit")
 		} else {
-			name = app.kit_ref.builtin ? BUILTIN_KIT_NAME : app.kit_ref.path
+			name = app.kit_ref.builtin ? app.kit_ref.name : app.kit_ref.path
 		}
 		ref, ok := kit_resolve(name)
 		if !ok do return fmt.tprintf("kit '%s' not found", name)
