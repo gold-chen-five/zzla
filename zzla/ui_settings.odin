@@ -254,19 +254,10 @@ draw_settings_view :: proc(app: ^App, r: Rect) {
 		st := Setting(si)
 		sel := si == app.set_sel
 		if st == .Learn do y += 1 // gap before the actions
-		if sel do fill(s, Rect{in_r.x - 1, y, in_r.w + 2, 1}, ' ', th.fg, th.panel2)
-		put(s, in_r.x, y, sel ? '▸' : ' ', th.accent)
-		text(s, in_r.x + 2, y, tr(SETTING_NAMES[st]), sel ? th.fg : th.dim, COLOR_KEEP, sel ? {.Bold} : {})
-		v := setting_value(app, st)
-		if v != "" {
-			vx := in_r.x + 2 + label_w
-			if sel {
-				x := text(s, vx, y, "◂ ", th.faint)
-				x = text(s, x, y, v, th.accent, COLOR_KEEP, {.Bold})
-				text(s, x, y, " ▸", th.faint)
-			} else {
-				text(s, vx + 2, y, v, th.fg)
-			}
+		fg, attr := list_row(s, th, in_r.x, y, in_r.w, sel)
+		text(s, in_r.x + 2, y, tr(SETTING_NAMES[st]), fg, COLOR_KEEP, attr)
+		if v := setting_value(app, st); v != "" {
+			draw_stepper(s, th, in_r.x + 2 + label_w, y, v, sel ? th.accent : th.fg, sel)
 		}
 		y += 1
 	}

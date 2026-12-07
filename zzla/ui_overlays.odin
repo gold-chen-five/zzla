@@ -333,9 +333,9 @@ draw_menu :: proc(app: ^App) {
 			y += 1
 		}
 		sel := i == m.sel
-		if sel do fill(s, Rect{r.x - 1, y, r.w + 2, 1}, ' ', th.base, th.accent)
-		text(s, r.x + 1, y, it.label, sel ? th.base : th.fg, COLOR_KEEP, sel ? {.Bold} : {})
-		if it.hint != "" do text_right(s, r.x + r.w, y, it.hint, sel ? th.base : th.faint)
+		fg, faint := popup_row(s, th, r.x, y, r.w, sel)
+		text(s, r.x + 1, y, it.label, fg, COLOR_KEEP, sel ? {.Bold} : {})
+		if it.hint != "" do text_right(s, r.x + r.w, y, it.hint, faint)
 		y += 1
 	}
 }
@@ -480,12 +480,12 @@ draw_files :: proc(app: ^App) {
 		e := fb.entries[ei]
 		y := r.y + 2 + i
 		sel := ei == fb.sel
-		if sel do fill(s, Rect{r.x - 1, y, r.w + 2, 1}, ' ', th.base, th.accent)
-		fg := sel ? th.base : (e.is_dir ? th.accent2 : th.fg)
+		fg, faint := popup_row(s, th, r.x, y, r.w, sel)
+		if e.is_dir && !sel do fg = th.accent2
 		text_max(s, r.x + 1, y, e.is_dir ? fmt.tprintf("%s/", e.name) : e.name, r.w - 12, fg)
 		if !e.is_dir {
 			sz := e.size >= 1 << 20 ? fmt.tprintf("%.1f MB", f64(e.size) / (1 << 20)) : fmt.tprintf("%d KB", e.size >> 10)
-			text_right(s, r.x + r.w, y, sz, sel ? th.base : th.faint)
+			text_right(s, r.x + r.w, y, sz, faint)
 		}
 	}
 	text(s, r.x, r.y + r.h - 1, tr("⏎ open/import  ⌫ up  type a letter to jump  Esc cancel", "⏎ 開啟/匯入  ⌫ 上一層  輸入字母跳轉  Esc 取消"), th.faint)

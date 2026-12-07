@@ -255,6 +255,37 @@ draw_toasts :: proc(app: ^App, now: i64) {
 	}
 }
 
+// A row of a list in a view: when selected, a highlight from x-1 to x+w and a ▸
+// at x. Text goes at x + 2, in the returned colour and attributes.
+list_row :: proc(s: ^Screen, th: ^Theme, x, y, w: int, sel: bool) -> (fg: Color, attr: Attrs) {
+	if !sel {
+		return th.dim, {}
+	}
+	fill(s, Rect{x - 1, y, w + 2, 1}, ' ', th.fg, th.panel2)
+	put(s, x, y, '▸', th.accent)
+	return th.fg, {.Bold}
+}
+
+// A row of a popup list: when selected, filled with the accent colour.
+// Returns the colours for the row's main and secondary text.
+popup_row :: proc(s: ^Screen, th: ^Theme, x, y, w: int, sel: bool) -> (fg, faint: Color) {
+	if !sel {
+		return th.fg, th.faint
+	}
+	fill(s, Rect{x - 1, y, w + 2, 1}, ' ', th.base, th.accent)
+	return th.base, th.base
+}
+
+// A value that ←→ changes, "◂ value ▸". Without arrows the value keeps its column.
+draw_stepper :: proc(s: ^Screen, th: ^Theme, x, y: int, value: string, fg: Color, arrows := true) -> int {
+	if !arrows {
+		return text(s, x + 2, y, value, fg)
+	}
+	cx := text(s, x, y, "◂ ", th.faint)
+	cx = text(s, cx, y, value, fg, COLOR_KEEP, {.Bold})
+	return text(s, cx, y, " ▸", th.faint)
+}
+
 // a horizontal value bar used by the parameter lists
 draw_value_bar :: proc(s: ^Screen, x, y, w: int, t: f32, col, bg_col: Color, centered := false) {
 	if w <= 0 do return

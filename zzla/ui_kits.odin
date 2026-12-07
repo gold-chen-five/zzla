@@ -123,9 +123,8 @@ draw_kits_view :: proc(app: ^App, r: Rect) {
 		y := ly + i
 		sel := ki == app.kits_sel
 		loaded := k.builtin == app.kit_ref.builtin && k.name == app.kit_ref.name
-		if sel do fill(s, Rect{in_r.x - 1, y, list_w, 1}, ' ', th.fg, th.panel2)
-		put(s, in_r.x, y, sel ? '▸' : ' ', th.accent)
-		x := text_max(s, in_r.x + 2, y, k.name, list_w - 8, sel ? th.fg : th.dim, COLOR_KEEP, sel ? {.Bold} : {})
+		fg, attr := list_row(s, th, in_r.x, y, list_w - 2, sel)
+		x := text_max(s, in_r.x + 2, y, k.name, list_w - 8, fg, COLOR_KEEP, attr)
 		if k.builtin do text(s, x + 1, y, tr("built-in", "內建"), th.faint)
 		if loaded do text_right(s, in_r.x + list_w - 2, y, "●", th.ok)
 	}

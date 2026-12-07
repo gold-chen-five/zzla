@@ -376,13 +376,10 @@ draw_pad_inspector :: proc(app: ^App, r: Rect, now: i64) {
 		id := Param_Id(pi)
 		row_y := y + 1 + i
 		selected := pi == app.param_sel
-		if selected {
-			fill(s, Rect{in_r.x - 1, row_y, in_r.w + 2, 1}, ' ', th.fg, th.panel2)
-			put(s, in_r.x, row_y, '▸', th.accent)
-		}
-		text(s, in_r.x + 2, row_y, PARAM_LABELS[id], selected ? th.fg : th.dim)
+		fg, attr := list_row(s, th, in_r.x, row_y, in_r.w, selected)
+		text(s, in_r.x + 2, row_y, PARAM_LABELS[id], fg)
 		value_x := in_r.x + 2 + LABEL_W
-		text(s, value_x, row_y, param_value_text(p, id), selected ? th.fg : th.dim, COLOR_KEEP, selected ? {.Bold} : {})
+		text(s, value_x, row_y, param_value_text(p, id), fg, COLOR_KEEP, attr)
 
 		t, centered, show := param_bar(p, id)
 		bar_x := value_x + VALUE_W
@@ -408,9 +405,7 @@ draw_param_line :: proc(app: ^App, r: Rect) {
 	id := Param_Id(app.param_sel)
 	x = text(s, x, r.y, "↑↓", th.faint) + 1
 	x = text(s, x, r.y, PARAM_LABELS[id], th.dim) + 1
-	x = text(s, x, r.y, "◂ ", th.faint)
-	x = text(s, x, r.y, param_value_text(p, id), th.fg, COLOR_KEEP, {.Bold})
-	text(s, x, r.y, " ▸", th.faint)
+	draw_stepper(s, th, x, r.y, param_value_text(p, id), th.fg)
 }
 
 // Overview of the current pattern for this bank (shown at ≥ 160 columns).
