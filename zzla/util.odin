@@ -133,32 +133,34 @@ parse_bool :: proc(s: string) -> (bool, bool) {
 
 // ---------------------------------------------------------------- paths
 
+// The directory helpers return strings in context.temp_allocator.
+
 home_dir :: proc() -> string {
-	h := os.get_env("HOME", context.allocator)
+	h := os.get_env("HOME", context.temp_allocator)
 	if h == "" do return "/tmp"
 	return h
 }
 
 config_dir :: proc() -> string {
-	x := os.get_env("XDG_CONFIG_HOME", context.allocator)
-	if x != "" do return strings.concatenate({x, "/zzla"})
-	return strings.concatenate({home_dir(), "/.config/zzla"})
+	x := os.get_env("XDG_CONFIG_HOME", context.temp_allocator)
+	if x != "" do return strings.concatenate({x, "/zzla"}, context.temp_allocator)
+	return strings.concatenate({home_dir(), "/.config/zzla"}, context.temp_allocator)
 }
 
 data_dir :: proc() -> string {
-	x := os.get_env("XDG_DATA_HOME", context.allocator)
-	if x != "" do return strings.concatenate({x, "/zzla"})
-	return strings.concatenate({home_dir(), "/.local/share/zzla"})
+	x := os.get_env("XDG_DATA_HOME", context.temp_allocator)
+	if x != "" do return strings.concatenate({x, "/zzla"}, context.temp_allocator)
+	return strings.concatenate({home_dir(), "/.local/share/zzla"}, context.temp_allocator)
 }
 
 runtime_dir :: proc() -> string {
-	x := os.get_env("XDG_RUNTIME_DIR", context.allocator)
-	if x != "" do return strings.concatenate({x, "/zzla"})
-	return fmt.aprintf("/tmp/zzla-%d", posix.getuid()) // per user, not per process
+	x := os.get_env("XDG_RUNTIME_DIR", context.temp_allocator)
+	if x != "" do return strings.concatenate({x, "/zzla"}, context.temp_allocator)
+	return fmt.tprintf("/tmp/zzla-%d", posix.getuid()) // per user, not per process
 }
 
 kits_dir :: proc() -> string {
-	return strings.concatenate({config_dir(), "/kits"})
+	return strings.concatenate({config_dir(), "/kits"}, context.temp_allocator)
 }
 
 path_join :: proc(parts: ..string, allocator := context.allocator) -> string {
@@ -190,7 +192,7 @@ base_name :: proc(path: string) -> string {
 }
 
 expand_home :: proc(path: string) -> string {
-	if strings.has_prefix(path, "~/") do return strings.concatenate({home_dir(), path[1:]})
+	if strings.has_prefix(path, "~/") do return strings.concatenate({home_dir(), path[1:]}, context.temp_allocator)
 	if path == "~" do return home_dir()
 	return path
 }

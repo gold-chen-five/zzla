@@ -22,7 +22,7 @@ mode="${1:-release}"
 case "$mode" in
   release) "$ODIN" build zzla -out:build/zzla -o:speed ;;
   debug)   "$ODIN" build zzla -out:build/zzla -debug -o:none ;;
-  test)    "$ODIN" test zzla -out:build/zzla-test -o:minimal -define:ODIN_TEST_THREADS=1 ;;
+  test)    "$ODIN" test zzla -out:build/zzla-test -o:minimal -define:ODIN_TEST_THREADS=1 -define:ODIN_TEST_FAIL_ON_BAD_MEMORY=true ;;
   install)
     "$ODIN" build zzla -out:build/zzla -o:speed
     mkdir -p "$HOME/.local/bin"
