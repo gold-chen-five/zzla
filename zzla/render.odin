@@ -130,6 +130,7 @@ text_width :: proc(s: string) -> int {
 
 put :: proc(s: ^Screen, x, y: int, r: rune, fg: Color, bg: Color = COLOR_KEEP, attr: Attrs = {}) {
 	if !in_clip(s, x, y) do return
+	split_wide(s, x, y)
 	c := &s.cells[y * s.w + x]
 	c.r = r
 	if fg != COLOR_KEEP do c.fg = fg
@@ -148,11 +149,26 @@ get_cell :: proc(s: ^Screen, x, y: int) -> ^Cell {
 	return &s.cells[y * s.w + x]
 }
 
+// overwriting either half of a wide character erases all of it in the terminal
+@(private = "file")
+split_wide :: proc(s: ^Screen, x, y: int) {
+	i := y * s.w + x
+	if s.cells[i].cont {
+		if x > 0 {
+			s.cells[i - 1].r = ' '
+		}
+	} else if x + 1 < s.w && s.cells[i + 1].cont {
+		s.cells[i + 1].r = ' '
+		s.cells[i + 1].cont = false
+	}
+}
+
 // draws one rune (handles double-width), returns its width
 put_rune :: proc(s: ^Screen, x, y: int, r: rune, fg: Color, bg: Color = COLOR_KEEP, attr: Attrs = {}) -> int {
 	w := rune_width(r)
 	if w == 2 {
 		if in_clip(s, x, y) && in_clip(s, x + 1, y) {
+			split_wide(s, x + 1, y)
 			put(s, x, y, r, fg, bg, attr)
 			c := &s.cells[y * s.w + x + 1]
 			c.r = 0

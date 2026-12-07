@@ -329,3 +329,34 @@ test_render_timing :: proc(t: ^testing.T) {
 		testing.expectf(t, math.abs(an.onsets_ms[i] - w) < 1, "onset %d at %.2f ms, expected %.0f ms", i, an.onsets_ms[i], w)
 	}
 }
+
+// ================================================================ screen
+
+@(test)
+test_overwriting_half_a_wide_character :: proc(t: ^testing.T) {
+	s: Screen
+	screen_resize(&s, 8, 1)
+	defer screen_destroy(&s)
+	white := Color(0xffffff)
+
+	// a border drawn over the right half of 繁 erases all of it, as a terminal does
+	text(&s, 0, 0, "繁體", white)
+	put(&s, 1, 0, '│', white)
+	testing.expect_value(t, s.cells[0].r, ' ')
+	testing.expect_value(t, s.cells[1].r, '│')
+	testing.expect_value(t, s.cells[2].r, '體')
+
+	// a narrow character over the left half drops the orphaned right half
+	put(&s, 2, 0, 'x', white)
+	testing.expect_value(t, s.cells[3].cont, false)
+	testing.expect_value(t, s.cells[3].r, ' ')
+
+	// a wide character whose right half lands on another one's left half
+	text(&s, 4, 0, "中文", white)
+	put_rune(&s, 5, 0, '字', white)
+	testing.expect_value(t, s.cells[4].r, ' ')
+	testing.expect_value(t, s.cells[5].r, '字')
+	testing.expect_value(t, s.cells[6].cont, true)
+	testing.expect_value(t, s.cells[7].r, ' ')
+	testing.expect_value(t, s.cells[7].cont, false)
+}
