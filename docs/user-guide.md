@@ -144,6 +144,7 @@ F3 menu: rescan the kit folder, create a new kit (a copy of the `basic` kit). zz
 
 | Setting | Notes |
 |---|---|
+| Language | `auto` uses Traditional Chinese when the locale (`LANG`) starts with `zh`, otherwise English; also `en`, `zh-TW`. Applies immediately. |
 | Audio backend | `auto` tries JACK (PipeWire), then ALSA, then PulseAudio. Changing it reopens the audio. |
 | Buffer size | 32–512 frames. Smaller means lower latency. Raise it if you hear crackles. |
 | Keymap preset | `homerow`, `grid`, or `custom` |
