@@ -410,7 +410,7 @@ Kit_Ref :: struct {
 
 kit_list :: proc(allocator := context.allocator) -> [dynamic]Kit_Ref {
 	out := make([dynamic]Kit_Ref, allocator)
-	append(&out, Kit_Ref{BUILTIN_KIT_NAME, "", true})
+	append(&out, Kit_Ref{strings.clone(BUILTIN_KIT_NAME, allocator), "", true})
 	kd := kits_dir()
 	infos, err := os.read_all_directory_by_path(kd, context.temp_allocator)
 	if err == nil {

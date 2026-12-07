@@ -57,6 +57,17 @@ test_builtin_kit_follows_the_role_convention :: proc(t: ^testing.T) {
 }
 
 @(test)
+test_kit_list_owns_every_string :: proc(t: ^testing.T) {
+	refs := kit_list()
+	testing.expect(t, len(refs) > 0 && refs[0].builtin)
+	for r in refs {
+		delete(r.name)
+		delete(r.path)
+	}
+	delete(refs)
+}
+
+@(test)
 test_pattern_round_trip :: proc(t: ^testing.T) {
 	diags := make([dynamic]Diag, context.temp_allocator)
 	a, ok := pattern_parse(DEMO_PAT, &diags)
